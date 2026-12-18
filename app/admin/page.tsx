@@ -29,6 +29,8 @@ const LABELS: Record<string, string> = {
   type: "類型", warn: "警示文字", tag: "標籤",
 };
 const label = (k: string) => LABELS[k] || k;
+// 代號等技術欄位是程式內部對應用的，不顯示給管理者，避免誤改（資料仍保留）
+const HIDDEN_KEYS = new Set(["id", "key", "cat", "type"]);
 const isImg = (k: string, v: any) => k === "img" || k === "heroImg" || (typeof v === "string" && v.startsWith("/img/"));
 
 function getPath(o: any, path: string) { return path.split(".").reduce((a, k) => a?.[k], o); }
@@ -209,7 +211,7 @@ function Editor({ path, k, content, update, upload }: { path: string; k: string;
             <button className="small-btn" onClick={() => { if (confirm("確定刪除這一項？")) update(path, v.filter((_: any, j: number) => j !== i)); }}>刪除</button>
           </div>
           {typeof item === "object" && item !== null
-            ? Object.keys(item).map((kk) => <Editor key={kk} path={`${path}.${i}.${kk}`} k={kk} content={content} update={update} upload={upload} />)
+            ? Object.keys(item).filter((kk) => !HIDDEN_KEYS.has(kk)).map((kk) => <Editor key={kk} path={`${path}.${i}.${kk}`} k={kk} content={content} update={update} upload={upload} />)
             : <Editor path={`${path}.${i}`} k={k} content={content} update={update} upload={upload} />}
         </div>))}
       <button className="small-btn" onClick={() => {
@@ -220,7 +222,7 @@ function Editor({ path, k, content, update, upload }: { path: string; k: string;
     </div>);
   if (v && typeof v === "object") return (
     <div className="group-box"><h3>{label(k)}</h3>
-      {Object.keys(v).map((kk) => <Editor key={kk} path={`${path}.${kk}`} k={kk} content={content} update={update} upload={upload} />)}
+      {Object.keys(v).filter((kk) => !HIDDEN_KEYS.has(kk)).map((kk) => <Editor key={kk} path={`${path}.${kk}`} k={kk} content={content} update={update} upload={upload} />)}
     </div>);
   return null;
 }
