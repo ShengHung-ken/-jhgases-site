@@ -26,7 +26,7 @@ const LABELS: Record<string, string> = {
   kicker: "小標", en1: "英文第一行", en2: "英文第二行", heroImg: "首頁大圖", intro: "介紹",
   sections: "段落", items: "項目", words: "文字", note: "備註標籤", placeholder: "佔位文字",
   bannerEn: "橫幅英文", bannerTitle: "橫幅標題", bannerImg: "橫幅背景圖", mapImg: "地圖圖片", timeline: "沿革", year: "年份", logos: "標誌",
-  type: "類型", warn: "警示文字", tag: "標籤", menu: "選單項目", customPages: "自訂頁面",
+  type: "類型", warn: "警示文字", tag: "標籤", menu: "選單項目", customPages: "自訂頁面", categories: "產品分類", products: "產品列表", services: "服務列表", news: "消息列表", locations: "據點列表", company: "公司資訊", hero: "首頁大圖文字", home: "首頁各區塊", certificates: "ISO 證書", pages: "頁面", about: "關於京和頁", partners: "合作實績頁", contact: "聯絡我們頁", n2oPage: "產品詳細頁", ui: "介面文字", seo: "搜尋顯示", heroI18n: "三語標題",
 };
 const label = (k: string) => LABELS[k] || k;
 // 代號等技術欄位是程式內部對應用的，不顯示給管理者，避免誤改（資料仍保留）
@@ -183,7 +183,7 @@ export default function AdminPage() {
   );
 }
 
-function Editor({ path, k, content, update, upload }: { path: string; k: string; content: any; update: (p: string, v: any) => void; upload: (f: File, p: string) => void }) {
+function Editor({ path, k, content, update, upload, depth = 0 }: { path: string; k: string; content: any; update: (p: string, v: any) => void; upload: (f: File, p: string) => void; depth?: number }) {
   const v = getPath(content, path);
   if (typeof v === "boolean") return (
     <div className="field"><label><input type="checkbox" checked={v} onChange={(e) => update(path, e.target.checked)} /> {label(k)}</label></div>);
@@ -202,28 +202,37 @@ function Editor({ path, k, content, update, upload }: { path: string; k: string;
   if (Array.isArray(v)) return (
     <div className="group-box"><h3>{label(k)}</h3>
       {v.map((item: any, i: number) => (
-        <div className="arr-item" key={i}>
-          <div className="row-btns">
+        <details className="arr-item fold" key={i}>
+          <summary>
+            {item?.img ? <img className="fold-thumb" src={imgSrc(item.img)} alt="" /> : null}
             <b>{item?.name || item?.title || `第 ${i + 1} 項`}</b>
+            <span className="fold-hint">點開編輯</span>
+          </summary>
+          <div className="row-btns">
             <button className="small-btn" onClick={() => { if (i > 0) { const a = [...v]; [a[i - 1], a[i]] = [a[i], a[i - 1]]; update(path, a); } }}>↑ 上移</button>
             <button className="small-btn" onClick={() => { if (i < v.length - 1) { const a = [...v]; [a[i + 1], a[i]] = [a[i], a[i + 1]]; update(path, a); } }}>↓ 下移</button>
             <button className="small-btn" onClick={() => { const a = [...v]; a.splice(i + 1, 0, structuredClone(item)); update(path, a); }}>複製</button>
             <button className="small-btn" onClick={() => { if (confirm("確定刪除這一項？")) update(path, v.filter((_: any, j: number) => j !== i)); }}>刪除</button>
           </div>
           {typeof item === "object" && item !== null
-            ? Object.keys(item).filter((kk) => !HIDDEN_KEYS.has(kk)).map((kk) => <Editor key={kk} path={`${path}.${i}.${kk}`} k={kk} content={content} update={update} upload={upload} />)
-            : <Editor path={`${path}.${i}`} k={k} content={content} update={update} upload={upload} />}
-        </div>))}
+            ? Object.keys(item).filter((kk) => !HIDDEN_KEYS.has(kk)).map((kk) => <Editor key={kk} path={`${path}.${i}.${kk}`} k={kk} content={content} update={update} upload={upload} depth={depth + 1} />)
+            : <Editor path={`${path}.${i}`} k={k} content={content} update={update} upload={upload} depth={depth + 1} />}
+        </details>))}
       <button className="small-btn" onClick={() => {
         const sample = v.length ? structuredClone(v[v.length - 1]) : "";
         if (sample && typeof sample === "object") { if ("name" in sample) sample.name = "新項目"; if ("title" in sample) sample.title = "新標題"; if ("id" in sample) sample.id = "item-" + Date.now(); }
         update(path, [...v, sample]);
       }}>＋ 新增一項</button>
     </div>);
-  if (v && typeof v === "object") return (
-    <div className="group-box"><h3>{label(k)}</h3>
-      {Object.keys(v).filter((kk) => !HIDDEN_KEYS.has(kk)).map((kk) => <Editor key={kk} path={`${path}.${kk}`} k={kk} content={content} update={update} upload={upload} />)}
-    </div>);
+  if (v && typeof v === "object") {
+    const inner = Object.keys(v).filter((kk) => !HIDDEN_KEYS.has(kk)).map((kk) => <Editor key={kk} path={`${path}.${kk}`} k={kk} content={content} update={update} upload={upload} depth={depth + 1} />);
+    if (depth === 0) return <div className="group-box"><h3>{label(k)}</h3>{inner}</div>;
+    return (
+      <details className="group-box fold">
+        <summary><b>{v.title || v.name || label(k)}</b><span className="fold-hint">點開編輯</span></summary>
+        {inner}
+      </details>);
+  }
   return null;
 }
 
