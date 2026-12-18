@@ -3,7 +3,9 @@ import { createClient, SupabaseClient } from "@supabase/supabase-js";
 // 比照鈦鼎官網 lib/supabase.ts：未設定環境變數時回傳 null，前台改用內建預設內容。
 let client: SupabaseClient | null = null;
 export function getSupabaseClient(): SupabaseClient | null {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  // 只取 origin：變數若誤填成帶路徑的網址（如 .../rest/v1/），登入會出現 Invalid path。
+  let url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  try { if (url) url = new URL(url).origin; } catch { /* 保持原值 */ }
   const key =
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
