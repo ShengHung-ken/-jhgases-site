@@ -1,7 +1,9 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { DEFAULT_CONTENT, deepMerge } from "@/lib/content";
+import { useEffect, useRef, useState } from "react";
+import { ContentProvider, DEFAULT_CONTENT, deepMerge } from "@/lib/content";
+import { HomePage, AboutPage, ProductsPage, ServicesPage, PartnersPage, NewsPage, ContactPage } from "@/components/pages";
+import { Header, Footer, Locations } from "@/components/chrome";
 import { getSupabaseClient, imgSrc } from "@/lib/supabase";
 
 // 後台順序照前台由上往下（使用者定案）：選單→首頁→產品→服務→關於→實績→消息→聯絡→據點→留言
@@ -30,7 +32,7 @@ const LABELS: Record<string, string> = {
 };
 const label = (k: string) => LABELS[k] || k;
 // 代號等技術欄位是程式內部對應用的，不顯示給管理者，避免誤改（資料仍保留）
-const HIDDEN_KEYS = new Set(["id", "key", "cat", "type"]);
+const HIDDEN_KEYS = new Set(["id", "key", "cat", "type", "formNote", "note", "timelineNote", "placeholder", "tag"]);
 const isImg = (k: string, v: any) => k === "img" || k === "heroImg" || k === "bannerImg" || k === "mapImg" || (typeof v === "string" && v.startsWith("/img/"));
 
 function getPath(o: any, path: string) { return path.split(".").reduce((a, k) => a?.[k], o); }
@@ -48,6 +50,9 @@ export default function AdminPage() {
   const [demo, setDemo] = useState(false);
   const [authed, setAuthed] = useState<boolean | null>(null);
   const [inbox, setInbox] = useState<any[]>([]);
+  const [editing, setEditing] = useState<{ path: string; value: string } | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const imgPathRef = useRef<string>("");
 
   useEffect(() => {
     (async () => {
@@ -99,6 +104,62 @@ export default function AdminPage() {
     const { data } = sb.storage.from("jhs-images").getPublicUrl(name);
     update(path, data.publicUrl);
   }
+
+  // ---- 視覺編輯：點照片換照片、點文字改文字、＋新增大項目 ----
+  function addItem(kind: string, arg?: string) {
+    const uid = (p: string) => `${p}-${Date.now().toString(36)}`;
+    setContent((prev: any) => {
+      const next = structuredClone(prev);
+      if (kind === "category") next.categories = [...next.categories, { id: uid("cat"), name: "新產品分類", en: "New Category", sub: "分類說明，點我修改", img: "", on: true }];
+      else if (kind === "product") next.products = [...next.products, { id: uid("prod"), cat: arg, name: "新產品", desc: "產品說明，點我修改", img: "", on: true, specs: [] }];
+      else if (kind === "service") next.services = [...next.services, { id: uid("svc"), icon: "🛠", name: "新服務項目", desc: "服務說明，點我修改", img: "" }];
+      else if (kind === "news") next.news = [{ id: Date.now(), cat: "company", title: "新消息標題", date: new Date().toISOString().slice(0, 10), img: "", body: "消息內文，點我修改" }, ...next.news];
+      else if (kind === "about-section") next.pages.about.extraSections = [...(next.pages.about.extraSections || []), { en: "Section", title: "新段落標題", img: "", text: "段落說明，點我修改" }];
+      else if (kind === "partner-logo") next.pages.partners.logos = [...(next.pages.partners.logos || []), { name: "新客戶", img: "" }];
+      else if (kind === "location") next.locations = [...next.locations, { name: "新據點", address: "地址，點我修改", phone: "", email: "" }];
+      else if (kind === "menu-category") { const id = uid("page"); next.customPages = [...(next.customPages || []), { id, title: "新分類", en: "Page", intro: "這是新分類頁面，點文字就能改。", img: "", sections: [{ title: "段落標題", text: "段落內容，點我修改", img: "" }] }]; next.menu = [...next.menu, { id, key: id, name: "新分類", href: `page.html?id=${id}`, type: "custom", on: true, children: [] }]; }
+      else if (kind === "dropdown") { const mi = Number(arg); next.menu[mi].children = [...(next.menu[mi].children || []), { name: "新下拉項目", href: next.menu[mi].href || "index.html" }]; }
+      else if (kind === "custom-section") { const pi = Number(arg); next.customPages[pi].sections = [...(next.customPages[pi].sections || []), { title: "新段落標題", img: "", text: "段落說明，點我修改" }]; }
+      return next;
+    });
+    setDirty(true); setSaved("");
+  }
+  function onVisualClick(e: any) {
+    const t = e.target as HTMLElement;
+    const addBtn = t.closest("[data-add],[data-add-product],[data-add-custom-section],[data-add-dropdown]") as HTMLElement | null;
+    if (addBtn) {
+      e.preventDefault(); e.stopPropagation();
+      if (addBtn.dataset.addProduct) addItem("product", addBtn.dataset.addProduct);
+      else if (addBtn.dataset.addDropdown !== undefined) addItem("dropdown", addBtn.dataset.addDropdown);
+      else if (addBtn.dataset.addCustomSection !== undefined) addItem("custom-section", addBtn.dataset.addCustomSection);
+      else addItem(addBtn.dataset.add || "");
+      return;
+    }
+    const textEl = t.closest("[data-edit-text]") as HTMLElement | null;
+    if (textEl?.dataset.editText) {
+      e.preventDefault(); e.stopPropagation();
+      const path = textEl.dataset.editText;
+      setEditing({ path, value: String(getPath(content, path) ?? "") });
+      return;
+    }
+    const imgEl = t.closest("[data-edit-img]") as HTMLElement | null;
+    if (imgEl?.dataset.editImg) {
+      e.preventDefault(); e.stopPropagation();
+      imgPathRef.current = imgEl.dataset.editImg;
+      fileRef.current?.click();
+      return;
+    }
+    // 其餘連結一律擋下不跳頁；按鈕只放行證書切換、據點展開、消息分類篩選
+    if (t.closest("a")) { e.preventDefault(); return; }
+    const btn = t.closest("button");
+    if (btn && !btn.closest(".iso-arr,.loc-panel,.row-btns")) e.preventDefault();
+  }
+  const VISUAL: Record<string, any> = {
+    menu: <><Header /><div className="wrap" style={{ padding: "18px 20px" }}><button type="button" className="visual-add-btn big" data-add="menu-category">＋ 新增選單分類（自動建新頁面）</button><p style={{ color: "#667" }}>選單名稱點了就能改；把滑鼠移到分類上，下拉裡可以新增下拉項目。刪除／排序在下方完整欄位。</p></div><Footer /></>,
+    home: <HomePage />, products: <ProductsPage />, services: <ServicesPage />,
+    about: <AboutPage />, partners: <PartnersPage />, news: <NewsPage />,
+    contact: <ContactPage />, locations: <ContactPage />,
+  };
 
   if (authed === false) return (
     <div className="login-box"><h1>請先登入</h1><p>後台需要管理員登入。</p><Link className="btn" href="/login/">前往登入</Link></div>);
@@ -160,16 +221,26 @@ export default function AdminPage() {
                   }} />
                 </div>
               )}
-              {group === "home" && (
-                <div className="group-box"><h3>首頁即時預覽</h3>
-                  <div style={{ background: `linear-gradient(rgba(4,42,56,.55),rgba(4,42,56,.35)),url(${imgSrc(content.heroImg)}) center/cover`, color: "#fff", padding: "36px 28px", textAlign: "right" }}>
-                    <p style={{ color: "var(--mustard)", fontWeight: 700 }}>{content.hero.kicker}</p>
-                    <h2 style={{ fontSize: 34, margin: "6px 0" }}>{content.hero.title}</h2>
-                    <p className="serif" style={{ color: "var(--mustard)" }}>{content.hero.en1}<br />{content.hero.en2}</p>
-                    <p>{content.hero.sub}</p>
+              {VISUAL[group] && (
+                <div className="group-box visual-box">
+                  <h3>前台同款畫面（直接點著改）</h3>
+                  <p className="notice">點照片換照片、點文字改文字；「＋ 新增」按鈕可以新增大項目，新增後下面就有照片和說明可以點著改。改完記得按最下面「儲存」。</p>
+                  <div className="visual-edit" onClickCapture={onVisualClick} onSubmitCapture={(e) => e.preventDefault()}>
+                    <ContentProvider override={content}>{VISUAL[group]}</ContentProvider>
                   </div>
+                  <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f && imgPathRef.current) upload(f, imgPathRef.current); e.target.value = ""; }} />
                 </div>
               )}
+              {group === "contact" && (
+                <div className="group-box">
+                  <h3>詢價表單送出去向</h3>
+                  <p className="notice">客人按「送出」後，留言會進後台左邊的「看詢價留言」收件匣，不會不見。表單的標籤、按鈕文字、說明文字在上面畫面點了就能改。</p>
+                  <div className="field"><label>通知信箱（之後啟用寄信通知時寄到這裡）</label>
+                    <input type="text" value={content.ui?.formNotifyEmail || ""} onChange={(e) => update("ui.formNotifyEmail", e.target.value)} placeholder="sd@jhgases.com.tw" /></div>
+                  <p style={{ color: "#778" }}>寄信通知尚未啟用：目前留言先進後台收件匣，請定期點「看詢價留言」查看。啟用寄信需要另外設定寄信服務，之後再開。</p>
+                </div>
+              )}
+              <h3 style={{ margin: "22px 0 10px", color: "var(--cyan)" }}>完整欄位（新增／刪除／排序／顯示開關在這裡）</h3>
               {g?.paths.map((p) => <Editor key={p} path={p} k={p.split(".").pop() || p} content={content} update={update} upload={upload} />)}
               <div className="save-bar">
                 <button className="big-save" onClick={save}>儲存{dirty ? " ●" : ""}</button>
@@ -179,6 +250,21 @@ export default function AdminPage() {
           )}
         </main>
       </div>
+      {editing && (
+        <div className="edit-modal-bg" onClick={() => setEditing(null)}>
+          <div className="edit-modal" onClick={(e) => e.stopPropagation()}>
+            <h3>修改文字</h3>
+            {editing.value.length > 60 || editing.value.includes("\n")
+              ? <textarea autoFocus rows={6} value={editing.value} onChange={(e) => setEditing({ ...editing, value: e.target.value })} />
+              : <input autoFocus type="text" value={editing.value} onChange={(e) => setEditing({ ...editing, value: e.target.value })}
+                  onKeyDown={(e) => { if (e.key === "Enter") { update(editing.path, editing.value); setEditing(null); } }} />}
+            <div className="row-btns" style={{ justifyContent: "flex-end" }}>
+              <button className="small-btn" onClick={() => setEditing(null)}>取消</button>
+              <button className="big-save" onClick={() => { update(editing.path, editing.value); setEditing(null); }}>確定</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

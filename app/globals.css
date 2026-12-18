@@ -445,3 +445,28 @@ details.fold>*:not(summary){margin-left:16px;margin-right:16px}
 details.fold>.field:last-child,details.fold>.group-box:last-child{margin-bottom:16px}
 .fold-thumb{width:64px;height:44px;object-fit:cover}
 .fold-hint{color:#89a;font-size:13px}
+
+/* 視覺編輯（後台前台同款畫面） */
+.edit-img-empty,.edit-text-empty,.visual-add-btn{display:none}
+.visual-box{padding:14px}
+.visual-edit{border:2px solid var(--cyan);overflow:hidden;background:#fff}
+.visual-edit header.main{position:relative;top:auto}
+.visual-edit .scrolltop{display:none}
+.visual-edit [data-edit-img]{cursor:pointer}
+.visual-edit [data-edit-img]:hover{outline:4px solid var(--mustard);outline-offset:-4px}
+.visual-edit [data-edit-text]{cursor:pointer}
+.visual-edit [data-edit-text]:hover{outline:2px dashed var(--cyan);outline-offset:2px;background:rgba(242,215,107,.35)}
+.visual-edit .edit-img-empty{display:flex;align-items:center;justify-content:center;min-height:150px;margin:14px 0;border:2px dashed #9fc3d2;background:#f2f8fa;color:#075a70;font-weight:800;font-size:17px}
+.visual-edit .edit-text-empty{display:block;color:#075a70;font-weight:700}
+.visual-add-btn{display:none}
+.visual-edit .visual-add-btn{display:block;width:100%;margin:16px 0;padding:16px;background:#fff8d6;border:2px dashed var(--mustard);color:var(--ink);font-size:17px;font-weight:900;cursor:pointer}
+.visual-edit .visual-add-btn:hover{background:var(--mustard)}
+.visual-edit .visual-add-btn.big{font-size:19px;padding:20px}
+.edit-modal-bg{position:fixed;inset:0;background:rgba(4,42,56,.55);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px}
+.edit-modal{background:#fff;width:min(560px,100%);padding:24px;box-shadow:0 18px 50px rgba(0,0,0,.3)}
+.edit-modal h3{margin:0 0 14px;color:var(--cyan)}
+.edit-modal input,.edit-modal textarea{width:100%;border:1px solid #b9ccd4;padding:12px 14px;font-size:17px;font-family:inherit;line-height:1.7}
+.visual-edit h1,.visual-edit h2,.visual-edit h3{color:inherit}
+.visual-edit h2.sec,.visual-edit .banner h1{color:inherit}
+.visual-only-img{display:none}
+.visual-edit .visual-only-img{display:block}

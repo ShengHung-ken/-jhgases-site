@@ -19,9 +19,10 @@ function deepMerge(base: any, over: any): any {
 }
 export { deepMerge };
 
-export function ContentProvider({ children }: { children: ReactNode }) {
+export function ContentProvider({ children, override }: { children: ReactNode; override?: Content }) {
   const [state, setState] = useState<{ c: Content; source: string }>({ c: DEFAULT_CONTENT, source: "default" });
   useEffect(() => {
+    if (override) return;
     (async () => {
       const sb = getSupabaseClient();
       if (sb) {
@@ -37,6 +38,7 @@ export function ContentProvider({ children }: { children: ReactNode }) {
         if (local) setState({ c: deepMerge(DEFAULT_CONTENT, JSON.parse(local)), source: "local-demo" });
       } catch {}
     })();
-  }, []);
-  return <Ctx.Provider value={state}>{children}</Ctx.Provider>;
+  }, [override]);
+  // 後台視覺編輯：override 為正在編輯的 content，改了即時反映，不另外抓雲端
+  return <Ctx.Provider value={override ? { c: override, source: "admin-edit" } : state}>{children}</Ctx.Provider>;
 }

@@ -32,14 +32,14 @@ export function Header({ home = false }: { home?: boolean }) {
     try { setBadge(JSON.parse(localStorage.getItem("jhs_inquiry") || "[]").length); } catch {}
     return () => window.removeEventListener("scroll", on);
   }, []);
-  const menu = (c.menu || []).filter((m: any) => m.on !== false);
+  const menu = (c.menu || []).map((m: any, idx: number) => ({ ...m, _idx: idx })).filter((m: any) => m.on !== false);
   return (
     <>
       <div className="topbar"><div className="wrap">
         <div className="info">
-          <span className="addr"><b>📍</b><span>{c.company.address}</span></span>
-          <span><b>📞</b><span>{c.company.phone}</span></span>
-          <span className="mail"><b>✉</b><span>{c.company.email}</span></span>
+          <span className="addr"><b>📍</b><span data-edit-text="company.address">{c.company.address}</span></span>
+          <span><b>📞</b><span data-edit-text="company.phone">{c.company.phone}</span></span>
+          <span className="mail"><b>✉</b><span data-edit-text="company.email">{c.company.email}</span></span>
         </div>
         <div className="lang"><span>繁體中文</span> ▾
           <div className="lang-menu"><a href="#">繁體中文</a><a href="#">简体中文</a><a href="#">English</a></div>
@@ -47,14 +47,15 @@ export function Header({ home = false }: { home?: boolean }) {
       </div></div>
       <header className={`main${home ? "" : " solid"}${scrolled ? " scrolled" : ""}`}>
         <div className="bar">
-          <Link className="logo" href="/"><span>{c.ui.logo}</span><small>{c.ui.logoSub}</small></Link>
+          <Link className="logo" href="/"><span data-edit-text="ui.logo">{c.ui.logo}</span><small data-edit-text="ui.logoSub">{c.ui.logoSub}</small></Link>
           <nav className="menu" aria-label="主選單">
             {menu.map((m: any) => (
               <div className="item" key={m.id || m.name}>
-                <Link href={routeHref(m.href)}>{m.name}{m.children?.length ? <span className="tri">▼</span> : null}</Link>
+                <Link href={routeHref(m.href)}><span data-edit-text={`menu.${m._idx}.name`}>{m.name}</span>{m.children?.length ? <span className="tri">▼</span> : null}</Link>
                 {m.children?.length ? (
                   <div className="drop">{m.children.map((ch: any, i: number) => (
-                    <Link key={i} href={routeHref(ch.href)}>{ch.name}</Link>))}
+                    <Link key={i} href={routeHref(ch.href)}><span data-edit-text={`menu.${m._idx}.children.${i}.name`}>{ch.name}</span></Link>))}
+                    <button type="button" className="visual-add-btn" data-add-dropdown={m._idx}>＋ 新增下拉項目</button>
                   </div>) : null}
               </div>
             ))}
@@ -117,12 +118,11 @@ export function ContactForm() {
   }
   return (
     <form className="fform" onSubmit={submit} noValidate>
-      <label><span>{c.ui.formNameLabel}</span><input name="name" autoComplete="name" required /></label>
-      <label><span>{c.ui.formEmailLabel}</span><input name="email" type="email" autoComplete="email" required /></label>
-      <label className="full"><span>{c.ui.formMessageLabel}</span><textarea name="message" required /></label>
+      <label><span data-edit-text="ui.formNameLabel">{c.ui.formNameLabel}</span><input name="name" autoComplete="name" required /></label>
+      <label><span data-edit-text="ui.formEmailLabel">{c.ui.formEmailLabel}</span><input name="email" type="email" autoComplete="email" required /></label>
+      <label className="full"><span data-edit-text="ui.formMessageLabel">{c.ui.formMessageLabel}</span><textarea name="message" required /></label>
       <div className="form-msg" role="status">{msg}</div>
-      <button type="submit">{c.ui.formBtn}</button>
-      <p className="fnote">{c.ui.formNote}</p>
+      <button type="submit"><span data-edit-text="ui.formBtn">{c.ui.formBtn}</span></button>
     </form>
   );
 }
@@ -131,15 +131,16 @@ export function Locations() {
   const { c } = useContent();
   const [open, setOpen] = useState(0);
   return (
-    <section className="map-sec" aria-label="公司據點地圖" style={c.mapImg ? { backgroundImage: `url(${imgSrc(c.mapImg)})`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}>
+    <section className="map-sec" data-edit-img="mapImg" aria-label="公司據點地圖" style={c.mapImg ? { backgroundImage: `url(${imgSrc(c.mapImg)})`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}>
       <div className="map-pin">📍</div>
       <div className="loc-panel">
         {(c.locations || []).map((l: any, i: number) => (
           <div className={`row${open === i ? " open" : ""}`} key={i}>
-            <button onClick={() => setOpen(open === i ? -1 : i)}>📍 {l.name}<span>▾</span></button>
-            {open === i && <div className="body">{l.address || l.addr}{l.phone ? <><br />{l.phone}</> : null}{l.email ? <><br />{l.email}</> : null}</div>}
+            <button onClick={() => setOpen(open === i ? -1 : i)}>📍 <span data-edit-text={`locations.${i}.name`}>{l.name}</span><span>▾</span></button>
+            {open === i && <div className="body"><span data-edit-text={`locations.${i}.address`}>{l.address || l.addr}</span>{l.phone ? <><br /><span data-edit-text={`locations.${i}.phone`}>{l.phone}</span></> : null}{l.email ? <><br /><span data-edit-text={`locations.${i}.email`}>{l.email}</span></> : null}</div>}
           </div>
         ))}
+        <button type="button" className="visual-add-btn" data-add="location">＋ 新增據點</button>
       </div>
     </section>
   );
@@ -150,26 +151,26 @@ export function Footer() {
   return (
     <>
       <footer id="contact-form"><div className="cols">
-        <div><div className="logo">{c.ui.logo}</div><hr />
-          <div className="info"><b>{c.company.name}</b><br />
-            {c.ui.footerPhoneLabel}{c.company.phone}<br />
-            {c.ui.footerFaxLabel}{c.company.fax}<br />
-            {c.ui.footerEmailLabel}{c.company.email}<br />
-            {c.ui.footerHoursLabel}{c.company.hours}<br />
-            {c.ui.footerAddressLabel}{c.company.address}
+        <div><div className="logo" data-edit-text="ui.logo">{c.ui.logo}</div><hr />
+          <div className="info"><b data-edit-text="company.name">{c.company.name}</b><br />
+            {c.ui.footerPhoneLabel}<span data-edit-text="company.phone">{c.company.phone}</span><br />
+            {c.ui.footerFaxLabel}<span data-edit-text="company.fax">{c.company.fax}</span><br />
+            {c.ui.footerEmailLabel}<span data-edit-text="company.email">{c.company.email}</span><br />
+            {c.ui.footerHoursLabel}<span data-edit-text="company.hours">{c.company.hours}</span><br />
+            {c.ui.footerAddressLabel}<span data-edit-text="company.address">{c.company.address}</span>
           </div></div>
         <div><ContactForm /></div>
       </div></footer>
-      <div className="copy">{c.company.copyright}　<Link href="/admin/" style={{ color: "inherit" }}>網站管理</Link></div>
+      <div className="copy"><span data-edit-text="company.copyright">{c.company.copyright}</span>　<Link href="/admin/" style={{ color: "inherit" }}>網站管理</Link></div>
       <button className="scrolltop" aria-label="回到頂部" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>{c.ui.scrollTop}</button>
     </>
   );
 }
 
-export function Banner({ en, title, crumb, img }: { en: string; title: string; crumb?: string; img?: string }) {
+export function Banner({ en, title, crumb, img, imgPath, enPath, titlePath }: { en: string; title: string; crumb?: string; img?: string; imgPath?: string; enPath?: string; titlePath?: string }) {
   return (
-    <section className="banner" style={img ? { backgroundImage: `linear-gradient(rgba(4,42,56,.55),rgba(4,42,56,.55)),url(${imgSrc(img)})`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}><div className="wrap">
-      <div className="serif eyebrow">{en}</div><h1>{title}</h1>
+    <section className="banner" data-edit-img={imgPath} style={img ? { backgroundImage: `linear-gradient(rgba(4,42,56,.55),rgba(4,42,56,.55)),url(${imgSrc(img)})`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}><div className="wrap">
+      <div className="serif eyebrow" data-edit-text={enPath}>{en}</div><h1 data-edit-text={titlePath}>{title}</h1>
       {crumb ? <p className="crumb">{crumb}</p> : null}
     </div></section>
   );

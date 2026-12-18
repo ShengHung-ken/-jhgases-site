@@ -43,10 +43,11 @@
   "formEmailLabel": "電子信箱 Email",
   "formMessageLabel": "訊息內容 Message",
   "formBtn": "Send Message 送出訊息",
-  "formNote": "ⓘ 請務必填寫完成，再點選送出。（範例版訊息存在本機瀏覽器，正式版寄到公司信箱）",
+  "formNote": "ⓘ 請務必填寫完成，再點選送出。",
   "adminLink": "網站管理（範例後台）",
   "notFoundTitle": "找不到這一頁",
-  "notFoundText": "這一頁可能還沒建立，或已經被刪除。請從上方選單選擇其他分類，或"
+  "notFoundText": "這一頁可能還沒建立，或已經被刪除。請從上方選單選擇其他分類，或",
+  "formNotifyEmail": "sd@jhgases.com.tw"
  },
  "home": {
   "svcbar": {
@@ -486,7 +487,8 @@
     "btn": "查看人才招募",
     "img": ""
    },
-   "bannerImg": ""
+   "bannerImg": "",
+   "extraSections": []
   },
   "products": {
    "bannerEn": "Products",
