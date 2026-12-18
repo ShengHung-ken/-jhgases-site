@@ -98,50 +98,6 @@ export default function AdminPage() {
     update(path, data.publicUrl);
   }
 
-  function Editor({ path, k }: { path: string; k: string }) {
-    const v = getPath(content, path);
-    if (typeof v === "boolean") return (
-      <div className="field"><label><input type="checkbox" checked={v} onChange={(e) => update(path, e.target.checked)} /> {label(k)}</label></div>);
-    if (typeof v === "string" || typeof v === "number") return (
-      <div className="field"><label>{label(k)}</label>
-        {isImg(k, v) && v ? <img className="img-prev" src={imgSrc(String(v))} alt="" /> : null}
-        {String(v).length > 60
-          ? <textarea value={v} onChange={(e) => update(path, typeof v === "number" ? Number(e.target.value) : e.target.value)} />
-          : <input type="text" value={v} onChange={(e) => update(path, typeof v === "number" ? Number(e.target.value) : e.target.value)} />}
-        {isImg(k, v) && (
-          <div className="row-btns">
-            <label className="small-btn">點我換圖片<input type="file" accept="image/*" hidden onChange={(e) => e.target.files?.[0] && upload(e.target.files[0], path)} /></label>
-            <span style={{ color: "#778" }}>或把圖片網址貼在上面欄位</span>
-          </div>)}
-      </div>);
-    if (Array.isArray(v)) return (
-      <div className="group-box"><h3>{label(k)}</h3>
-        {v.map((item: any, i: number) => (
-          <div className="arr-item" key={i}>
-            <div className="row-btns">
-              <b>{item?.name || item?.title || `第 ${i + 1} 項`}</b>
-              <button className="small-btn" onClick={() => { if (i > 0) { const a = [...v]; [a[i - 1], a[i]] = [a[i], a[i - 1]]; update(path, a); } }}>↑ 上移</button>
-              <button className="small-btn" onClick={() => { if (i < v.length - 1) { const a = [...v]; [a[i + 1], a[i]] = [a[i], a[i + 1]]; update(path, a); } }}>↓ 下移</button>
-              <button className="small-btn" onClick={() => { const a = [...v]; a.splice(i + 1, 0, structuredClone(item)); update(path, a); }}>複製</button>
-              <button className="small-btn" onClick={() => { if (confirm("確定刪除這一項？")) update(path, v.filter((_: any, j: number) => j !== i)); }}>刪除</button>
-            </div>
-            {typeof item === "object" && item !== null
-              ? Object.keys(item).map((kk) => <Editor key={kk} path={`${path}.${i}.${kk}`} k={kk} />)
-              : <Editor path={`${path}.${i}`} k={k} />}
-          </div>))}
-        <button className="small-btn" onClick={() => {
-          const sample = v.length ? structuredClone(v[v.length - 1]) : "";
-          if (sample && typeof sample === "object") { if ("name" in sample) sample.name = "新項目"; if ("title" in sample) sample.title = "新標題"; if ("id" in sample) sample.id = "item-" + Date.now(); }
-          update(path, [...v, sample]);
-        }}>＋ 新增一項</button>
-      </div>);
-    if (v && typeof v === "object") return (
-      <div className="group-box"><h3>{label(k)}</h3>
-        {Object.keys(v).map((kk) => <Editor key={kk} path={`${path}.${kk}`} k={kk} />)}
-      </div>);
-    return null;
-  }
-
   if (authed === false) return (
     <div className="login-box"><h1>請先登入</h1><p>後台需要管理員登入。</p><Link className="btn" href="/login/">前往登入</Link></div>);
   if (!content) return <div className="login-box">載入中…</div>;
@@ -212,7 +168,7 @@ export default function AdminPage() {
                   </div>
                 </div>
               )}
-              {g?.paths.map((p) => <Editor key={p} path={p} k={p.split(".").pop() || p} />)}
+              {g?.paths.map((p) => <Editor key={p} path={p} k={p.split(".").pop() || p} content={content} update={update} upload={upload} />)}
               <div className="save-bar">
                 <button className="big-save" onClick={save}>儲存{dirty ? " ●" : ""}</button>
                 <span>{saved || (dirty ? "有修改還沒儲存" : "")}</span>
@@ -223,6 +179,50 @@ export default function AdminPage() {
       </div>
     </div>
   );
+}
+
+function Editor({ path, k, content, update, upload }: { path: string; k: string; content: any; update: (p: string, v: any) => void; upload: (f: File, p: string) => void }) {
+  const v = getPath(content, path);
+  if (typeof v === "boolean") return (
+    <div className="field"><label><input type="checkbox" checked={v} onChange={(e) => update(path, e.target.checked)} /> {label(k)}</label></div>);
+  if (typeof v === "string" || typeof v === "number") return (
+    <div className="field"><label>{label(k)}</label>
+      {isImg(k, v) && v ? <img className="img-prev" src={imgSrc(String(v))} alt="" /> : null}
+      {String(v).length > 60
+        ? <textarea value={v} onChange={(e) => update(path, typeof v === "number" ? Number(e.target.value) : e.target.value)} />
+        : <input type="text" value={v} onChange={(e) => update(path, typeof v === "number" ? Number(e.target.value) : e.target.value)} />}
+      {isImg(k, v) && (
+        <div className="row-btns">
+          <label className="small-btn">點我換圖片<input type="file" accept="image/*" hidden onChange={(e) => e.target.files?.[0] && upload(e.target.files[0], path)} /></label>
+          <span style={{ color: "#778" }}>或把圖片網址貼在上面欄位</span>
+        </div>)}
+    </div>);
+  if (Array.isArray(v)) return (
+    <div className="group-box"><h3>{label(k)}</h3>
+      {v.map((item: any, i: number) => (
+        <div className="arr-item" key={i}>
+          <div className="row-btns">
+            <b>{item?.name || item?.title || `第 ${i + 1} 項`}</b>
+            <button className="small-btn" onClick={() => { if (i > 0) { const a = [...v]; [a[i - 1], a[i]] = [a[i], a[i - 1]]; update(path, a); } }}>↑ 上移</button>
+            <button className="small-btn" onClick={() => { if (i < v.length - 1) { const a = [...v]; [a[i + 1], a[i]] = [a[i], a[i + 1]]; update(path, a); } }}>↓ 下移</button>
+            <button className="small-btn" onClick={() => { const a = [...v]; a.splice(i + 1, 0, structuredClone(item)); update(path, a); }}>複製</button>
+            <button className="small-btn" onClick={() => { if (confirm("確定刪除這一項？")) update(path, v.filter((_: any, j: number) => j !== i)); }}>刪除</button>
+          </div>
+          {typeof item === "object" && item !== null
+            ? Object.keys(item).map((kk) => <Editor key={kk} path={`${path}.${i}.${kk}`} k={kk} content={content} update={update} upload={upload} />)
+            : <Editor path={`${path}.${i}`} k={k} content={content} update={update} upload={upload} />}
+        </div>))}
+      <button className="small-btn" onClick={() => {
+        const sample = v.length ? structuredClone(v[v.length - 1]) : "";
+        if (sample && typeof sample === "object") { if ("name" in sample) sample.name = "新項目"; if ("title" in sample) sample.title = "新標題"; if ("id" in sample) sample.id = "item-" + Date.now(); }
+        update(path, [...v, sample]);
+      }}>＋ 新增一項</button>
+    </div>);
+  if (v && typeof v === "object") return (
+    <div className="group-box"><h3>{label(k)}</h3>
+      {Object.keys(v).map((kk) => <Editor key={kk} path={`${path}.${kk}`} k={kk} content={content} update={update} upload={upload} />)}
+    </div>);
+  return null;
 }
 
 function AddCategory({ onAdd }: { onAdd: (name: string) => void }) {
