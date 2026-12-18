@@ -14,8 +14,8 @@ export default function LoginPage() {
     e.preventDefault();
     const sb = getSupabaseClient();
     if (!sb) { router.push("/admin/"); return; }
-    const { error } = await sb.auth.signInWithPassword({ email, password });
-    if (error) setErr("登入失敗，請確認信箱與密碼。");
+    const { error } = await sb.auth.signInWithPassword({ email: email.trim(), password });
+    if (error) setErr(`登入失敗，請確認信箱與密碼。（${error.message}）`);
     else router.push("/admin/");
   }
   return (
