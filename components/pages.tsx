@@ -221,6 +221,7 @@ export function PartnersPage() {
     <Shell en={p.bannerEn} title={p.bannerTitle}>
       <section className="blk"><div className="wrap">
         <div className="serif eyebrow">{p.en}</div><h2 className="sec">{p.title}</h2>
+        {p.img && <img src={imgSrc(p.img)} alt={p.title} style={{ maxWidth: 720, width: "100%", margin: "18px 0" }} />}
         <p style={{ lineHeight: 1.9, color: "#445" }}>{p.text}</p>
         {p.note && <span className="placeholder-tag">{p.note}</span>}
         <div className="news-grid" style={{ marginTop: 22 }}>
@@ -240,6 +241,7 @@ export function NewsPage() {
     <Shell en={p.bannerEn} title={p.bannerTitle}>
       <section className="blk"><div className="wrap">
         <div className="serif eyebrow">{p.en}</div><h2 className="sec">{p.title}</h2>
+        {p.img && <img src={imgSrc(p.img)} alt={p.title} style={{ maxWidth: 720, width: "100%", margin: "18px 0" }} />}
         {p.note && <span className="placeholder-tag">{p.note}</span>}
         <div className="row-btns" id="company">
           <button className="small-btn" onClick={() => setCat("all")}>{p.filterAll}</button>
@@ -254,6 +256,7 @@ export function NewsPage() {
           </article>))}</div>
         <div id="recruit" style={{ marginTop: 36 }}>
           <h2 className="sec">{p.recruit?.title || "人才招募"}</h2>
+          {p.recruit?.img && <img src={imgSrc(p.recruit.img)} alt={p.recruit.title} style={{ maxWidth: 720, width: "100%", margin: "18px 0" }} />}
           <p style={{ color: "#445", lineHeight: 1.9 }}>{p.recruit?.text}</p>
           {(p.recruit as any)?.url && <a className="btn" href={(p.recruit as any).url} target="_blank" rel="noreferrer">{p.recruit.btn || "前往 104"}</a>}
         </div>
