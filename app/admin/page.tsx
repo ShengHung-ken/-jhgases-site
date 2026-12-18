@@ -14,7 +14,7 @@ const GROUPS: { id: string; icon: string; name: string; desc: string; paths: str
   { id: "partners", icon: "🤝", name: "改合作實績", desc: "實績文字與客戶標誌", paths: ["pages.partners"] },
   { id: "news", icon: "📰", name: "發最新消息", desc: "公司消息、產業消息、人才招募", paths: ["news", "pages.news"] },
   { id: "contact", icon: "✉️", name: "改聯絡我們", desc: "聯絡頁文字與表單標籤", paths: ["pages.contact", "ui"] },
-  { id: "locations", icon: "📍", name: "改據點與電話地址", desc: "五據點、電話、信箱、地址、營業時間（改一次全站同步）", paths: ["locations", "company"] },
+  { id: "locations", icon: "📍", name: "改據點與電話地址", desc: "五據點、電話、信箱、地址、營業時間（改一次全站同步）", paths: ["mapImg", "locations", "company"] },
   { id: "inbox", icon: "💬", name: "看詢價留言", desc: "客人從網站送來的留言", paths: [] },
   { id: "advanced", icon: "⚙️", name: "進階設定", desc: "平常不用打開：搜尋顯示文字、三語標題", paths: ["seo", "heroI18n"] },
 ];
@@ -25,13 +25,13 @@ const LABELS: Record<string, string> = {
   addr: "地址", phone: "電話", email: "信箱", fax: "傳真", hours: "營業時間", copyright: "版權文字",
   kicker: "小標", en1: "英文第一行", en2: "英文第二行", heroImg: "首頁大圖", intro: "介紹",
   sections: "段落", items: "項目", words: "文字", note: "備註標籤", placeholder: "佔位文字",
-  bannerEn: "橫幅英文", bannerTitle: "橫幅標題", timeline: "沿革", year: "年份", logos: "標誌",
+  bannerEn: "橫幅英文", bannerTitle: "橫幅標題", bannerImg: "橫幅背景圖", mapImg: "地圖圖片", timeline: "沿革", year: "年份", logos: "標誌",
   type: "類型", warn: "警示文字", tag: "標籤", menu: "選單項目", customPages: "自訂頁面",
 };
 const label = (k: string) => LABELS[k] || k;
 // 代號等技術欄位是程式內部對應用的，不顯示給管理者，避免誤改（資料仍保留）
 const HIDDEN_KEYS = new Set(["id", "key", "cat", "type"]);
-const isImg = (k: string, v: any) => k === "img" || k === "heroImg" || (typeof v === "string" && v.startsWith("/img/"));
+const isImg = (k: string, v: any) => k === "img" || k === "heroImg" || k === "bannerImg" || k === "mapImg" || (typeof v === "string" && v.startsWith("/img/"));
 
 function getPath(o: any, path: string) { return path.split(".").reduce((a, k) => a?.[k], o); }
 function setPath(o: any, path: string, v: any) {

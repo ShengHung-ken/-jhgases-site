@@ -131,13 +131,13 @@ export function Locations() {
   const { c } = useContent();
   const [open, setOpen] = useState(0);
   return (
-    <section className="map-sec" aria-label="公司據點地圖">
+    <section className="map-sec" aria-label="公司據點地圖" style={c.mapImg ? { backgroundImage: `url(${imgSrc(c.mapImg)})`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}>
       <div className="map-pin">📍</div>
       <div className="loc-panel">
         {(c.locations || []).map((l: any, i: number) => (
           <div className={`row${open === i ? " open" : ""}`} key={i}>
             <button onClick={() => setOpen(open === i ? -1 : i)}>📍 {l.name}<span>▾</span></button>
-            {open === i && <div className="body">{l.addr}{l.phone ? <><br />{l.phone}</> : null}{l.email ? <><br />{l.email}</> : null}</div>}
+            {open === i && <div className="body">{l.address || l.addr}{l.phone ? <><br />{l.phone}</> : null}{l.email ? <><br />{l.email}</> : null}</div>}
           </div>
         ))}
       </div>
@@ -166,9 +166,9 @@ export function Footer() {
   );
 }
 
-export function Banner({ en, title, crumb }: { en: string; title: string; crumb?: string }) {
+export function Banner({ en, title, crumb, img }: { en: string; title: string; crumb?: string; img?: string }) {
   return (
-    <section className="banner"><div className="wrap">
+    <section className="banner" style={img ? { backgroundImage: `linear-gradient(rgba(4,42,56,.55),rgba(4,42,56,.55)),url(${imgSrc(img)})`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}><div className="wrap">
       <div className="serif eyebrow">{en}</div><h1>{title}</h1>
       {crumb ? <p className="crumb">{crumb}</p> : null}
     </div></section>

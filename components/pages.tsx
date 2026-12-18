@@ -102,8 +102,8 @@ export function HomePage() {
   );
 }
 
-function Shell({ en, title, crumb, children }: any) {
-  return (<div><Header /><main><Banner en={en} title={title} crumb={crumb} />{children}</main><Footer /></div>);
+function Shell({ en, title, crumb, img, children }: any) {
+  return (<div><Header /><main><Banner en={en} title={title} crumb={crumb} img={img} />{children}</main><Footer /></div>);
 }
 
 export function AboutPage() {
@@ -117,7 +117,7 @@ export function AboutPage() {
     </div></section>
   );
   return (
-    <Shell en={p.bannerEn} title={p.bannerTitle}>
+    <Shell en={p.bannerEn} title={p.bannerTitle} img={p.bannerImg}>
       {sec("intro", p.intro)}
       <section className="blk" id="timeline"><div className="wrap center">
         <h2 className="sec">{p.timelineTitle}</h2>
@@ -145,7 +145,7 @@ export function AboutPage() {
 export function ProductsPage() {
   const { c } = useContent(); const p = c.pages.products;
   return (
-    <Shell en={p.bannerEn} title={p.bannerTitle}>
+    <Shell en={p.bannerEn} title={p.bannerTitle} img={p.bannerImg}>
       {c.categories.map((cat: any) => (
         <section className="blk" id={cat.id} key={cat.id}><div className="wrap">
           <div className="serif eyebrow">{cat.en}</div><h2 className="sec">{cat.name}</h2>
@@ -176,7 +176,7 @@ export function ProductDetail({ slug }: { slug: string }) {
   const cat = c.categories.find((k: any) => k.id === x.cat);
   const isN2o = slug === "n2o";
   return (
-    <Shell en={c.n2oPage.bannerEn} title={x.name} crumb={`${c.ui.crumbHome} / ${c.n2oPage.crumbMid} ${x.name}`}>
+    <Shell en={c.n2oPage.bannerEn} img={c.n2oPage.bannerImg} title={x.name} crumb={`${c.ui.crumbHome} / ${c.n2oPage.crumbMid} ${x.name}`}>
       <section className="blk"><div className="wrap">
         <div className="serif eyebrow">{cat?.en || c.n2oPage.en}</div>
         <h2 className="sec">{x.name}</h2>
@@ -202,7 +202,7 @@ export function ProductDetail({ slug }: { slug: string }) {
 export function ServicesPage() {
   const { c } = useContent(); const p = c.pages.services;
   return (
-    <Shell en={p.bannerEn} title={p.bannerTitle}>
+    <Shell en={p.bannerEn} title={p.bannerTitle} img={p.bannerImg}>
       {c.services.map((s: any) => (
         <section className="blk" id={s.id} key={s.id}><div className="wrap">
           <div className="serif eyebrow">{p.en}</div><h2 className="sec">{s.icon} {s.name}</h2>
@@ -218,7 +218,7 @@ export function ServicesPage() {
 export function PartnersPage() {
   const { c } = useContent(); const p = c.pages.partners;
   return (
-    <Shell en={p.bannerEn} title={p.bannerTitle}>
+    <Shell en={p.bannerEn} title={p.bannerTitle} img={p.bannerImg}>
       <section className="blk"><div className="wrap">
         <div className="serif eyebrow">{p.en}</div><h2 className="sec">{p.title}</h2>
         {p.img && <img src={imgSrc(p.img)} alt={p.title} style={{ maxWidth: 720, width: "100%", margin: "18px 0" }} />}
@@ -238,7 +238,7 @@ export function NewsPage() {
   const [cat, setCat] = useState("all");
   const list = c.news.filter((n: any) => cat === "all" || n.cat === cat);
   return (
-    <Shell en={p.bannerEn} title={p.bannerTitle}>
+    <Shell en={p.bannerEn} title={p.bannerTitle} img={p.bannerImg}>
       <section className="blk"><div className="wrap">
         <div className="serif eyebrow">{p.en}</div><h2 className="sec">{p.title}</h2>
         {p.img && <img src={imgSrc(p.img)} alt={p.title} style={{ maxWidth: 720, width: "100%", margin: "18px 0" }} />}
@@ -268,7 +268,7 @@ export function NewsPage() {
 export function ContactPage() {
   const { c } = useContent(); const p = c.pages.contact;
   return (
-    <Shell en={p.bannerEn} title={p.bannerTitle}>
+    <Shell en={p.bannerEn} title={p.bannerTitle} img={p.bannerImg}>
       <Locations />
       <section className="blk"><div className="wrap">
         <div className="serif eyebrow">{p.formEn}</div><h2 className="sec">{p.formTitle}</h2>
