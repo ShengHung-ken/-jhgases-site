@@ -431,3 +431,5 @@ details.advanced summary{font-weight:800;color:#667;cursor:pointer;font-size:17p
 .home-page header.main.scrolled{background:#fff;color:var(--ink);box-shadow:0 1px 8px rgba(0,0,0,.08)}
 .home-page header.main .logo{color:#fff}.home-page header.main.scrolled .logo{color:var(--cyan)}
 .home-page header.main .menu a{color:inherit}
+
+.field input[type=checkbox]{width:auto;margin-right:8px;transform:scale(1.3)}

@@ -26,7 +26,7 @@ const LABELS: Record<string, string> = {
   kicker: "小標", en1: "英文第一行", en2: "英文第二行", heroImg: "首頁大圖", intro: "介紹",
   sections: "段落", items: "項目", words: "文字", note: "備註標籤", placeholder: "佔位文字",
   bannerEn: "橫幅英文", bannerTitle: "橫幅標題", timeline: "沿革", year: "年份", logos: "標誌",
-  type: "類型", warn: "警示文字", tag: "標籤",
+  type: "類型", warn: "警示文字", tag: "標籤", menu: "選單項目", customPages: "自訂頁面",
 };
 const label = (k: string) => LABELS[k] || k;
 // 代號等技術欄位是程式內部對應用的，不顯示給管理者，避免誤改（資料仍保留）
