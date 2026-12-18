@@ -47,7 +47,11 @@
   "adminLink": "網站管理（範例後台）",
   "notFoundTitle": "找不到這一頁",
   "notFoundText": "這一頁可能還沒建立，或已經被刪除。請從上方選單選擇其他分類，或",
-  "formNotifyEmail": "sd@jhgases.com.tw"
+  "formNotifyEmail": "sd@jhgases.com.tw",
+  "formMode": "inbox",
+  "formEmail": "sd@jhgases.com.tw",
+  "formLink": "",
+  "logoImg": ""
  },
  "home": {
   "svcbar": {

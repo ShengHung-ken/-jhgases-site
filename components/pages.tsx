@@ -7,13 +7,13 @@ import { Header, Footer, Banner, Locations, ContactForm, imgSrc } from "./chrome
 
 const rich = (t: string) => ({ __html: (t || "").replace(/\n/g, "<br>") });
 
-export function HomePage() {
+export function HomePage({ bare = false }: { bare?: boolean } = {}) {
   const { c } = useContent();
   const [cert, setCert] = useState(0);
   const certs = c.certificates.items || [];
   return (
     <div className="home-page">
-      <Header home />
+      {!bare && <Header home />}
       <main>
         <section className="hero" data-edit-img="heroImg" style={{ backgroundImage: `linear-gradient(rgba(4,42,56,.55),rgba(4,42,56,.35)),url(${imgSrc(c.heroImg)})` }}>
           <button className="hero-arrow l" aria-label="上一張主視覺">‹</button>
@@ -96,22 +96,22 @@ export function HomePage() {
         </div></section>
         <Locations />
       </main>
-      <Footer />
+      {!bare && <Footer />}
     </div>
   );
 }
 
-function Shell({ en, title, crumb, img, pageKey, imgPath, enPath, titlePath, children }: any) {
-  return (<div><Header /><main><Banner en={en} title={title} crumb={crumb} img={img}
+function Shell({ en, title, crumb, img, pageKey, imgPath, enPath, titlePath, bare, children }: any) {
+  return (<div>{!bare && <Header />}<main><Banner en={en} title={title} crumb={crumb} img={img}
     imgPath={imgPath || (pageKey ? `pages.${pageKey}.bannerImg` : undefined)}
     enPath={enPath || (pageKey ? `pages.${pageKey}.bannerEn` : undefined)}
-    titlePath={titlePath || (pageKey ? `pages.${pageKey}.bannerTitle` : undefined)} />{children}</main><Footer /></div>);
+    titlePath={titlePath || (pageKey ? `pages.${pageKey}.bannerTitle` : undefined)} />{children}</main>{!bare && <Footer />}</div>);
 }
 // 無圖時前台不顯示、後台視覺編輯顯示可點的「加照片」框
 const EmptyImg = ({ path, label = "＋ 點我加照片" }: { path: string; label?: string }) => (
   <div className="edit-img-empty" data-edit-img={path}>{label}</div>);
 
-export function AboutPage() {
+export function AboutPage({ bare = false }: { bare?: boolean } = {}) {
   const { c } = useContent(); const p = c.pages.about;
   const sec = (id: string, s: any, path: string) => (
     <section className="blk" id={id}><div className="wrap">
@@ -121,7 +121,7 @@ export function AboutPage() {
     </div></section>
   );
   return (
-    <Shell en={p.bannerEn} title={p.bannerTitle} img={p.bannerImg} pageKey="about">
+    <Shell en={p.bannerEn} title={p.bannerTitle} img={p.bannerImg} pageKey="about" bare={bare}>
       {sec("intro", p.intro, "pages.about.intro")}
       <section className="blk" id="timeline"><div className="wrap center">
         <h2 className="sec" data-edit-text="pages.about.timelineTitle">{p.timelineTitle}</h2>
@@ -146,10 +146,10 @@ export function AboutPage() {
   );
 }
 
-export function ProductsPage() {
+export function ProductsPage({ bare = false }: { bare?: boolean } = {}) {
   const { c } = useContent(); const p = c.pages.products;
   return (
-    <Shell en={p.bannerEn} title={p.bannerTitle} img={p.bannerImg} pageKey="products">
+    <Shell en={p.bannerEn} title={p.bannerTitle} img={p.bannerImg} pageKey="products" bare={bare}>
       {c.categories.map((cat: any, ci: number) => (
         <section className="blk" id={cat.id} key={cat.id}><div className="wrap">
           <div className="serif eyebrow" data-edit-text={`categories.${ci}.en`}>{cat.en}</div><h2 className="sec" data-edit-text={`categories.${ci}.name`}>{cat.name}</h2>
@@ -206,10 +206,10 @@ export function ProductDetail({ slug }: { slug: string }) {
   );
 }
 
-export function ServicesPage() {
+export function ServicesPage({ bare = false }: { bare?: boolean } = {}) {
   const { c } = useContent(); const p = c.pages.services;
   return (
-    <Shell en={p.bannerEn} title={p.bannerTitle} img={p.bannerImg} pageKey="services">
+    <Shell en={p.bannerEn} title={p.bannerTitle} img={p.bannerImg} pageKey="services" bare={bare}>
       {c.services.map((s: any, si: number) => (
         <section className="blk" id={s.id} key={s.id}><div className="wrap">
           <div className="serif eyebrow" data-edit-text="pages.services.en">{p.en}</div><h2 className="sec">{s.icon} <span data-edit-text={`services.${si}.name`}>{s.name}</span></h2>
@@ -223,10 +223,10 @@ export function ServicesPage() {
   );
 }
 
-export function PartnersPage() {
+export function PartnersPage({ bare = false }: { bare?: boolean } = {}) {
   const { c } = useContent(); const p = c.pages.partners;
   return (
-    <Shell en={p.bannerEn} title={p.bannerTitle} img={p.bannerImg} pageKey="partners">
+    <Shell en={p.bannerEn} title={p.bannerTitle} img={p.bannerImg} pageKey="partners" bare={bare}>
       <section className="blk"><div className="wrap">
         <div className="serif eyebrow" data-edit-text="pages.partners.en">{p.en}</div><h2 className="sec" data-edit-text="pages.partners.title">{p.title}</h2>
         {p.img ? <img data-edit-img="pages.partners.img" src={imgSrc(p.img)} alt={p.title} style={{ maxWidth: 720, width: "100%", margin: "18px 0" }} /> : <EmptyImg path="pages.partners.img" />}
@@ -241,12 +241,12 @@ export function PartnersPage() {
   );
 }
 
-export function NewsPage() {
+export function NewsPage({ bare = false }: { bare?: boolean } = {}) {
   const { c } = useContent(); const p = c.pages.news;
   const [cat, setCat] = useState("all");
   const list = c.news.map((n: any, ni: number) => ({ n, ni })).filter(({ n }: any) => cat === "all" || n.cat === cat);
   return (
-    <Shell en={p.bannerEn} title={p.bannerTitle} img={p.bannerImg} pageKey="news">
+    <Shell en={p.bannerEn} title={p.bannerTitle} img={p.bannerImg} pageKey="news" bare={bare}>
       <section className="blk"><div className="wrap">
         <div className="serif eyebrow" data-edit-text="pages.news.en">{p.en}</div><h2 className="sec" data-edit-text="pages.news.title">{p.title}</h2>
         {p.img ? <img data-edit-img="pages.news.img" src={imgSrc(p.img)} alt={p.title} style={{ maxWidth: 720, width: "100%", margin: "18px 0" }} /> : <EmptyImg path="pages.news.img" />}
@@ -273,10 +273,10 @@ export function NewsPage() {
   );
 }
 
-export function ContactPage() {
+export function ContactPage({ bare = false }: { bare?: boolean } = {}) {
   const { c } = useContent(); const p = c.pages.contact;
   return (
-    <Shell en={p.bannerEn} title={p.bannerTitle} img={p.bannerImg} pageKey="contact">
+    <Shell en={p.bannerEn} title={p.bannerTitle} img={p.bannerImg} pageKey="contact" bare={bare}>
       <Locations />
       <section className="blk"><div className="wrap">
         <div className="serif eyebrow" data-edit-text="pages.contact.formEn">{p.formEn}</div><h2 className="sec" data-edit-text="pages.contact.formTitle">{p.formTitle}</h2>

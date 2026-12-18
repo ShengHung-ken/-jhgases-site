@@ -230,7 +230,7 @@ body.admin{background:#eef3f5}
 .admin-top{background:var(--ink);color:#fff;padding:14px 22px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
 .admin-top b{font-size:19px}
 .admin-top .tag{background:var(--mustard);color:var(--ink);font-weight:800;font-size:13px;padding:3px 12px}
-.admin-layout{display:flex;max-width:1280px;margin:0 auto;min-height:calc(100vh - 58px)}
+.admin-layout{display:flex;max-width:1600px;margin:0 auto;min-height:calc(100vh - 58px)}
 .admin-side{width:228px;background:#fff;border-right:1px solid #dde6ea;padding:20px 0;flex:none}
 .admin-side button{display:block;width:100%;text-align:left;background:none;border:0;padding:13px 24px;font-size:16px;font-weight:600;color:#445;cursor:pointer}
 .admin-side button.on{background:var(--pale);color:var(--cyan);box-shadow:inset 4px 0 0 var(--cyan)}
@@ -449,7 +449,15 @@ details.fold>.field:last-child,details.fold>.group-box:last-child{margin-bottom:
 /* 視覺編輯（後台前台同款畫面） */
 .edit-img-empty,.edit-text-empty,.visual-add-btn{display:none}
 .visual-box{padding:14px}
-.visual-edit{border:2px solid var(--cyan);overflow:hidden;background:#fff}
+.visual-edit{border:2px solid var(--cyan);overflow-x:auto;overflow-y:hidden;background:#fff}
+.visual-edit-inner{min-width:1140px}
+.visual-edit nav.menu a,.visual-edit .logo,.visual-edit .topbar{white-space:nowrap}
+.form-mode-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 16px}
+@media(max-width:760px){.form-mode-grid{grid-template-columns:1fr}}
+.form-mode-btn{text-align:left;background:#fff;border:2px solid #c9d6da;padding:16px;cursor:pointer;font-family:inherit}
+.form-mode-btn b{display:block;font-size:17px;margin-bottom:6px;color:var(--ink)}
+.form-mode-btn span{color:#667;line-height:1.6;font-size:14px}
+.form-mode-btn.on{border-color:var(--cyan);background:#eef8fb;box-shadow:inset 0 0 0 1px var(--cyan)}
 .visual-edit header.main{position:relative;top:auto}
 .visual-edit .scrolltop{display:none}
 .visual-edit [data-edit-img]{cursor:pointer}
@@ -470,3 +478,24 @@ details.fold>.field:last-child,details.fold>.group-box:last-child{margin-bottom:
 .visual-edit h2.sec,.visual-edit .banner h1{color:inherit}
 .visual-only-img{display:none}
 .visual-edit .visual-only-img{display:block}
+
+/* 前台：沒有下拉項目的分類不要出現空白下拉條（裡面只有後台新增按鈕） */
+.drop:has(> .visual-add-btn:only-child){display:none!important}
+/* 後台視覺區：下拉平鋪展開，不用 hover 浮層、不遮擋下方內容 */
+.visual-edit header.main .bar{height:auto;align-items:flex-start;padding-top:16px;padding-bottom:16px}
+.visual-edit nav.menu{align-items:flex-start}
+.visual-edit nav.menu .item{padding:10px 0}
+.visual-edit .drop{display:block!important;position:static;width:auto;background:#f2f8fa;border:1px solid #dde6ea;padding:6px;margin-top:8px}
+.visual-edit .drop a{color:var(--ink);padding:7px 10px;border-bottom:1px solid #e2ebef;white-space:nowrap}
+.visual-edit .drop .visual-add-btn{margin:6px 0 0;padding:9px;font-size:14px}
+.visual-edit .lang-menu{display:none!important}
+.advanced-fields{margin-top:22px}
+
+/* 內容圖片響應式：不撐破版面 */
+main img,footer img{max-width:100%;height:auto}
+.blk img{margin-left:auto;margin-right:auto}
+.logo-img{max-height:64px;width:auto;max-width:260px;object-fit:contain}
+footer .logo-img{max-height:56px}
+.visual-edit .logo{cursor:pointer}
+
+.visual-edit .drop:has(> .visual-add-btn:only-child){display:block!important}

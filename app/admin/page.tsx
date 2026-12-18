@@ -27,13 +27,13 @@ const LABELS: Record<string, string> = {
   addr: "地址", phone: "電話", email: "信箱", fax: "傳真", hours: "營業時間", copyright: "版權文字",
   kicker: "小標", en1: "英文第一行", en2: "英文第二行", heroImg: "首頁大圖", intro: "介紹",
   sections: "段落", items: "項目", words: "文字", note: "備註標籤", placeholder: "佔位文字",
-  bannerEn: "橫幅英文", bannerTitle: "橫幅標題", bannerImg: "橫幅背景圖", mapImg: "地圖圖片", timeline: "沿革", year: "年份", logos: "標誌",
+  bannerEn: "橫幅英文", bannerTitle: "橫幅標題", bannerImg: "橫幅背景圖", mapImg: "地圖圖片", logoImg: "Logo 圖片（清空還原文字字標）", logo: "Logo 文字", logoSub: "Logo 小字", timeline: "沿革", year: "年份", logos: "標誌",
   type: "類型", warn: "警示文字", tag: "標籤", menu: "選單項目", customPages: "自訂頁面", categories: "產品分類", products: "產品列表", services: "服務列表", news: "消息列表", locations: "據點列表", company: "公司資訊", hero: "首頁大圖文字", home: "首頁各區塊", certificates: "ISO 證書", pages: "頁面", about: "關於京和頁", partners: "合作實績頁", contact: "聯絡我們頁", n2oPage: "產品詳細頁", ui: "介面文字", seo: "搜尋顯示", heroI18n: "三語標題",
 };
 const label = (k: string) => LABELS[k] || k;
 // 代號等技術欄位是程式內部對應用的，不顯示給管理者，避免誤改（資料仍保留）
-const HIDDEN_KEYS = new Set(["id", "key", "cat", "type", "formNote", "note", "timelineNote", "placeholder", "tag"]);
-const isImg = (k: string, v: any) => k === "img" || k === "heroImg" || k === "bannerImg" || k === "mapImg" || (typeof v === "string" && v.startsWith("/img/"));
+const HIDDEN_KEYS = new Set(["id", "key", "cat", "type", "formNote", "formMode", "formEmail", "formLink", "formNotifyEmail", "note", "timelineNote", "placeholder", "tag"]);
+const isImg = (k: string, v: any) => k === "img" || k === "heroImg" || k === "bannerImg" || k === "mapImg" || k === "logoImg" || (typeof v === "string" && v.startsWith("/img/"));
 
 function getPath(o: any, path: string) { return path.split(".").reduce((a, k) => a?.[k], o); }
 function setPath(o: any, path: string, v: any) {
@@ -51,6 +51,7 @@ export default function AdminPage() {
   const [authed, setAuthed] = useState<boolean | null>(null);
   const [inbox, setInbox] = useState<any[]>([]);
   const [editing, setEditing] = useState<{ path: string; value: string } | null>(null);
+  const [imgAction, setImgAction] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const imgPathRef = useRef<string>("");
 
@@ -145,8 +146,9 @@ export default function AdminPage() {
     const imgEl = t.closest("[data-edit-img]") as HTMLElement | null;
     if (imgEl?.dataset.editImg) {
       e.preventDefault(); e.stopPropagation();
-      imgPathRef.current = imgEl.dataset.editImg;
-      fileRef.current?.click();
+      const path = imgEl.dataset.editImg;
+      if (getPath(content, path)) setImgAction(path);
+      else { imgPathRef.current = path; fileRef.current?.click(); }
       return;
     }
     // 其餘連結一律擋下不跳頁；按鈕只放行證書切換、據點展開、消息分類篩選
@@ -155,10 +157,10 @@ export default function AdminPage() {
     if (btn && !btn.closest(".iso-arr,.loc-panel,.row-btns")) e.preventDefault();
   }
   const VISUAL: Record<string, any> = {
-    menu: <><Header /><div className="wrap" style={{ padding: "18px 20px" }}><button type="button" className="visual-add-btn big" data-add="menu-category">＋ 新增選單分類（自動建新頁面）</button><p style={{ color: "#667" }}>選單名稱點了就能改；把滑鼠移到分類上，下拉裡可以新增下拉項目。刪除／排序在下方完整欄位。</p></div><Footer /></>,
-    home: <HomePage />, products: <ProductsPage />, services: <ServicesPage />,
-    about: <AboutPage />, partners: <PartnersPage />, news: <NewsPage />,
-    contact: <ContactPage />, locations: <ContactPage />,
+    menu: <><Header /><div className="wrap" style={{ padding: "18px 20px" }}><button type="button" className="visual-add-btn big" data-add="menu-category">＋ 新增選單分類（自動建新頁面）</button><p style={{ color: "#667" }}>選單名稱點了就能改；每個分類底下平鋪它的下拉項目，點名稱改字、按「＋ 新增下拉項目」新增。刪除／排序在下方進階完整欄位。</p></div></>,
+    home: <HomePage bare />, products: <ProductsPage bare />, services: <ServicesPage bare />,
+    about: <AboutPage bare />, partners: <PartnersPage bare />, news: <NewsPage bare />,
+    contact: <><ContactPage bare /><Footer /></>, locations: <Locations />,
   };
 
   if (authed === false) return (
@@ -209,39 +211,55 @@ export default function AdminPage() {
               <button className="back-link" onClick={() => setGroup("dashboard")}>← 回總覽</button>
               <h1>{g?.icon} {g?.name}</h1>
               <p>{g?.desc}。改完按最下面「儲存」。</p>
-              {group === "menu" && (
-                <div className="group-box"><h3>＋ 新增一欄選單</h3>
-                  <p>填名稱按建立，會自動建一個新頁面，內容在下面「自訂頁面」編輯；下拉項目在該分類的 children 裡新增。</p>
-                  <AddCategory onAdd={(name: string) => {
-                    const id = "page-" + Date.now();
-                    const next = structuredClone(content);
-                    next.customPages = [...(next.customPages || []), { id, title: name, en: "Page", intro: `這是「${name}」頁面，內容可以在後台編輯。`, img: "", sections: [{ title: "段落標題", text: "段落內容", img: "" }] }];
-                    next.menu = [...next.menu, { id, key: id, name, href: `page.html?id=${id}`, type: "custom", on: true, children: [] }];
-                    setContent(next); setDirty(true); setSaved("");
-                  }} />
-                </div>
-              )}
               {VISUAL[group] && (
                 <div className="group-box visual-box">
                   <h3>前台同款畫面（直接點著改）</h3>
                   <p className="notice">點照片換照片、點文字改文字；「＋ 新增」按鈕可以新增大項目，新增後下面就有照片和說明可以點著改。改完記得按最下面「儲存」。</p>
                   <div className="visual-edit" onClickCapture={onVisualClick} onSubmitCapture={(e) => e.preventDefault()}>
-                    <ContentProvider override={content}>{VISUAL[group]}</ContentProvider>
+                    <div className="visual-edit-inner"><ContentProvider override={content}>{VISUAL[group]}</ContentProvider></div>
                   </div>
                   <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f && imgPathRef.current) upload(f, imgPathRef.current); e.target.value = ""; }} />
                 </div>
               )}
               {group === "contact" && (
                 <div className="group-box">
-                  <h3>詢價表單送出去向</h3>
-                  <p className="notice">客人按「送出」後，留言會進後台左邊的「看詢價留言」收件匣，不會不見。表單的標籤、按鈕文字、說明文字在上面畫面點了就能改。</p>
-                  <div className="field"><label>通知信箱（之後啟用寄信通知時寄到這裡）</label>
-                    <input type="text" value={content.ui?.formNotifyEmail || ""} onChange={(e) => update("ui.formNotifyEmail", e.target.value)} placeholder="sd@jhgases.com.tw" /></div>
-                  <p style={{ color: "#778" }}>寄信通知尚未啟用：目前留言先進後台收件匣，請定期點「看詢價留言」查看。啟用寄信需要另外設定寄信服務，之後再開。</p>
+                  <h3>送出按鈕傳送到哪裡？</h3>
+                  <p className="notice">選一種方式，客人按「{content.ui?.formBtn || "送出"}」就會照這個方式送。按鈕文字在上面畫面點了就能改。</p>
+                  <div className="form-mode-grid">
+                    {[
+                      { id: "inbox", title: "📥 送到後台收件匣", desc: "留言存在網站後台，點左邊「看詢價留言」查看（目前的方式）" },
+                      { id: "email", title: "✉️ 寄到信箱", desc: "開客人自己的郵件程式，寄到你填的信箱" },
+                      { id: "link", title: "🔗 連到外部連結", desc: "按送出直接開你填的網址，例如 LINE、Google 表單" },
+                    ].map((m) => (
+                      <button key={m.id} type="button" className={`form-mode-btn${(content.ui?.formMode || "inbox") === m.id ? " on" : ""}`}
+                        onClick={() => update("ui.formMode", m.id)}>
+                        <b>{m.title}</b><span>{m.desc}</span>
+                      </button>
+                    ))}
+                  </div>
+                  {(content.ui?.formMode || "inbox") === "inbox" && (
+                    <p style={{ color: "#556", lineHeight: 1.8 }}>客人填的姓名、信箱、訊息會進後台「看詢價留言」，不會不見。寄信通知尚未啟用，請定期進後台查看。</p>
+                  )}
+                  {content.ui?.formMode === "email" && (
+                    <>
+                      <div className="field"><label>寄到哪個信箱</label>
+                        <input type="text" value={content.ui?.formEmail || content.ui?.formNotifyEmail || ""} onChange={(e) => update("ui.formEmail", e.target.value)} placeholder="sd@jhgases.com.tw" /></div>
+                      <p style={{ color: "#556", lineHeight: 1.8 }}>客人按送出後，會開啟客人自己電腦/手機的郵件程式，內容自動帶好，客人再按寄出。這不是網站自動寄信；客人沒有郵件程式時可能寄不了。</p>
+                    </>
+                  )}
+                  {content.ui?.formMode === "link" && (
+                    <>
+                      <div className="field"><label>外部連結網址</label>
+                        <input type="text" value={content.ui?.formLink || ""} onChange={(e) => update("ui.formLink", e.target.value)} placeholder="https://lin.ee/xxxx 或 Google 表單網址" /></div>
+                      <p style={{ color: "#556", lineHeight: 1.8 }}>客人按送出按鈕，會在新分頁開啟這個網址（表單欄位內容不會帶過去）。只接受 https://、http:// 開頭的網址。</p>
+                    </>
+                  )}
                 </div>
               )}
-              <h3 style={{ margin: "22px 0 10px", color: "var(--cyan)" }}>完整欄位（新增／刪除／排序／顯示開關在這裡）</h3>
-              {g?.paths.map((p) => <Editor key={p} path={p} k={p.split(".").pop() || p} content={content} update={update} upload={upload} />)}
+              <details className="group-box fold advanced-fields">
+                <summary><b>進階完整欄位（平常不用打開）</b><span className="fold-hint">刪除／排序／顯示開關在這裡</span></summary>
+                {g?.paths.map((p) => <Editor key={p} path={p} k={p.split(".").pop() || p} content={content} update={update} upload={upload} />)}
+              </details>
               <div className="save-bar">
                 <button className="big-save" onClick={save}>儲存{dirty ? " ●" : ""}</button>
                 <span>{saved || (dirty ? "有修改還沒儲存" : "")}</span>
@@ -265,6 +283,20 @@ export default function AdminPage() {
           </div>
         </div>
       )}
+      {imgAction && (
+        <div className="edit-modal-bg" onClick={() => setImgAction(null)}>
+          <div className="edit-modal" onClick={(e) => e.stopPropagation()}>
+            <h3>這張照片要怎麼處理？</h3>
+            <div className="row-btns" style={{ flexDirection: "column", alignItems: "stretch" }}>
+              <button className="big-save" onClick={() => { imgPathRef.current = imgAction; setImgAction(null); fileRef.current?.click(); }}>更換照片（上傳）</button>
+              <button className="small-btn" style={{ minHeight: 48 }} onClick={() => { const url = prompt("貼上圖片網址（https:// 開頭）", String(getPath(content, imgAction) || "")); if (url !== null && url.trim()) update(imgAction, url.trim()); setImgAction(null); }}>貼圖片網址</button>
+              <button className="small-btn" style={{ color: "#b3261e", borderColor: "#e0a49e", minHeight: 48 }}
+                onClick={() => { update(imgAction, ""); setImgAction(null); }}>刪除照片（只清照片，標題和說明保留）</button>
+              <button className="small-btn" style={{ minHeight: 48 }} onClick={() => setImgAction(null)}>取消</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -282,7 +314,8 @@ function Editor({ path, k, content, update, upload, depth = 0 }: { path: string;
       {isImg(k, v) && (
         <div className="row-btns">
           <label className="small-btn">點我換圖片<input type="file" accept="image/*" hidden onChange={(e) => e.target.files?.[0] && upload(e.target.files[0], path)} /></label>
-          <span style={{ color: "#778" }}>或把圖片網址貼在上面欄位</span>
+          {v ? <button type="button" className="small-btn" style={{ color: "#b3261e", borderColor: "#e0a49e" }} onClick={() => update(path, "")}>只刪除照片</button> : null}
+          <span style={{ color: "#778" }}>或把圖片網址貼在上面欄位；刪照片不會刪標題</span>
         </div>)}
     </div>);
   if (Array.isArray(v)) return (
@@ -298,7 +331,7 @@ function Editor({ path, k, content, update, upload, depth = 0 }: { path: string;
             <button className="small-btn" onClick={() => { if (i > 0) { const a = [...v]; [a[i - 1], a[i]] = [a[i], a[i - 1]]; update(path, a); } }}>↑ 上移</button>
             <button className="small-btn" onClick={() => { if (i < v.length - 1) { const a = [...v]; [a[i + 1], a[i]] = [a[i], a[i + 1]]; update(path, a); } }}>↓ 下移</button>
             <button className="small-btn" onClick={() => { const a = [...v]; a.splice(i + 1, 0, structuredClone(item)); update(path, a); }}>複製</button>
-            <button className="small-btn" onClick={() => { if (confirm("確定刪除這一項？")) update(path, v.filter((_: any, j: number) => j !== i)); }}>刪除</button>
+            <button className="small-btn" style={{ color: "#b3261e", borderColor: "#e0a49e" }} onClick={() => { if (confirm(`確定刪除「${item?.name || item?.title || `第 ${i + 1} 項`}」整個項目？標題、說明和照片會一起刪掉。只想刪照片請用照片旁的「只刪除照片」。`)) update(path, v.filter((_: any, j: number) => j !== i)); }}>刪除這個項目</button>
           </div>
           {typeof item === "object" && item !== null
             ? Object.keys(item).filter((kk) => !HIDDEN_KEYS.has(kk)).map((kk) => <Editor key={kk} path={`${path}.${i}.${kk}`} k={kk} content={content} update={update} upload={upload} depth={depth + 1} />)
@@ -322,13 +355,3 @@ function Editor({ path, k, content, update, upload, depth = 0 }: { path: string;
   return null;
 }
 
-function AddCategory({ onAdd }: { onAdd: (name: string) => void }) {
-  const [name, setName] = useState("");
-  return (
-    <div className="row-btns">
-      <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="新分類名稱，例：下載專區"
-        style={{ padding: "11px 12px", border: "1px solid #b9ccd4", fontSize: 16, minWidth: 240 }} />
-      <button className="big-save" onClick={() => { if (name.trim()) { onAdd(name.trim()); setName(""); } }}>建立這個分類</button>
-    </div>
-  );
-}

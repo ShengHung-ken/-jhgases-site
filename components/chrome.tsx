@@ -47,18 +47,20 @@ export function Header({ home = false }: { home?: boolean }) {
       </div></div>
       <header className={`main${home ? "" : " solid"}${scrolled ? " scrolled" : ""}`}>
         <div className="bar">
-          <Link className="logo" href="/"><span data-edit-text="ui.logo">{c.ui.logo}</span><small data-edit-text="ui.logoSub">{c.ui.logoSub}</small></Link>
+          <Link className="logo" href="/" data-edit-img="ui.logoImg">{c.ui.logoImg ? <img className="logo-img" src={imgSrc(c.ui.logoImg)} alt={c.ui.logo} /> : <><span>{c.ui.logo}</span><small>{c.ui.logoSub}</small></>}</Link>
           <nav className="menu" aria-label="主選單">
-            {menu.map((m: any) => (
+            {menu.map((m: any) => {
+              const kids = (m.children || []).map((ch: any, i: number) => ({ ...ch, _i: i })).filter((ch: any) => String(ch.name || "").trim());
+              return (
               <div className="item" key={m.id || m.name}>
-                <Link href={routeHref(m.href)}><span data-edit-text={`menu.${m._idx}.name`}>{m.name}</span>{m.children?.length ? <span className="tri">▼</span> : null}</Link>
-                {m.children?.length ? (
-                  <div className="drop">{m.children.map((ch: any, i: number) => (
-                    <Link key={i} href={routeHref(ch.href)}><span data-edit-text={`menu.${m._idx}.children.${i}.name`}>{ch.name}</span></Link>))}
+                <Link href={routeHref(m.href)}><span data-edit-text={`menu.${m._idx}.name`}>{m.name}</span>{kids.length ? <span className="tri">▼</span> : null}</Link>
+                <div className="drop">{kids.map((ch: any) => (
+                    <Link key={ch._i} href={routeHref(ch.href)}><span data-edit-text={`menu.${m._idx}.children.${ch._i}.name`}>{ch.name}</span></Link>))}
                     <button type="button" className="visual-add-btn" data-add-dropdown={m._idx}>＋ 新增下拉項目</button>
-                  </div>) : null}
+                  </div>
               </div>
-            ))}
+              );
+            })}
             <div className="hicons">
               <button aria-label="搜尋" onClick={() => setSearch(!search)}>🔍</button>
               <button aria-label="詢價清單" onClick={() => alert(`詢價清單目前 ${badge} 項，請用頁尾表單送出詢價。`)}>🧾<span className="badge">{badge}</span></button>
@@ -81,7 +83,7 @@ export function Header({ home = false }: { home?: boolean }) {
           {menu.map((m: any) => (
             <span key={m.id || m.name}>
               <Link href={routeHref(m.href)} onClick={() => setOpen(false)}>{m.name}</Link>
-              {(m.children || []).map((ch: any, i: number) => (
+              {(m.children || []).filter((ch: any) => String(ch.name || "").trim()).map((ch: any, i: number) => (
                 <Link className="sub" key={i} href={routeHref(ch.href)} onClick={() => setOpen(false)}>— {ch.name}</Link>
               ))}
             </span>
@@ -93,14 +95,39 @@ export function Header({ home = false }: { home?: boolean }) {
   );
 }
 
+export function safeFormLink(raw: string): string {
+  const url = String(raw || "").trim();
+  if (!url) return "";
+  try {
+    const u = new URL(url);
+    return ["http:", "https:", "mailto:"].includes(u.protocol) ? u.href : "";
+  } catch { return ""; }
+}
+
 export function ContactForm() {
   const { c } = useContent();
   const [msg, setMsg] = useState("");
   async function submit(e: any) {
     e.preventDefault();
+    const mode = c.ui.formMode || "inbox";
+    if (mode === "link") {
+      const url = safeFormLink(c.ui.formLink || "");
+      if (!url) { setMsg("連結尚未設定，請直接來電或寄信聯絡我們。"); return; }
+      window.open(url, "_blank", "noopener,noreferrer");
+      return;
+    }
     const f = new FormData(e.target);
     const row = { name: String(f.get("name") || ""), email: String(f.get("email") || ""), message: String(f.get("message") || "") };
     if (!row.name || !row.email.includes("@") || !row.message) { setMsg("請務必填寫完成，再點選送出。"); return; }
+    if (mode === "email") {
+      const to = String(c.ui.formEmail || c.ui.formNotifyEmail || "").trim();
+      if (!to.includes("@")) { setMsg("收件信箱尚未設定，請直接來電聯絡我們。"); return; }
+      const subject = encodeURIComponent(`網站詢價：${row.name}`);
+      const body = encodeURIComponent(`姓名：${row.name}\n電子信箱：${row.email}\n\n訊息內容：\n${row.message}`);
+      window.location.href = `mailto:${to}?subject=${subject}&body=${body}`;
+      setMsg("已開啟您的郵件程式，請確認後寄出。");
+      return;
+    }
     const sb = getSupabaseClient();
     if (sb) {
       const { error } = await sb.from("jhs_inquiries").insert(row);
@@ -151,7 +178,7 @@ export function Footer() {
   return (
     <>
       <footer id="contact-form"><div className="cols">
-        <div><div className="logo" data-edit-text="ui.logo">{c.ui.logo}</div><hr />
+        <div><div className="logo" data-edit-img="ui.logoImg">{c.ui.logoImg ? <img className="logo-img" src={imgSrc(c.ui.logoImg)} alt={c.ui.logo} /> : c.ui.logo}</div><hr />
           <div className="info"><b data-edit-text="company.name">{c.company.name}</b><br />
             {c.ui.footerPhoneLabel}<span data-edit-text="company.phone">{c.company.phone}</span><br />
             {c.ui.footerFaxLabel}<span data-edit-text="company.fax">{c.company.fax}</span><br />
