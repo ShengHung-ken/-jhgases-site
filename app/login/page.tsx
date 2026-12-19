@@ -19,8 +19,8 @@ export default function LoginPage() {
     else router.push("/admin/");
   }
   return (
-    <div className="login-box">
-      <h1 style={{ color: "var(--cyan)" }}>JHG∧SES 京和網站管理</h1>
+    <div className="login-shell"><div className="login-box">
+      <h1>JHG∧SES 京和網站管理</h1>
       {demo && <p className="notice">目前是示範模式（尚未接雲端資料庫）：按「進入後台」可先測試編輯，修改只存在這台裝置。正式版照《上線步驟》接 Supabase 後，這裡用管理員信箱登入。</p>}
       <form onSubmit={submit}>
         <div className="field"><label>管理員信箱</label>
@@ -30,6 +30,6 @@ export default function LoginPage() {
         {err && <p className="notice">{err}</p>}
         <button className="big-save" type="submit" style={{ width: "100%" }}>{demo ? "進入後台（示範）" : "登入"}</button>
       </form>
-    </div>
+    </div></div>
   );
 }

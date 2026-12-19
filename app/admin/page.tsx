@@ -7,18 +7,18 @@ import { Header, Footer, Locations } from "@/components/chrome";
 import { getSupabaseClient, imgSrc } from "@/lib/supabase";
 
 // 後台順序照前台由上往下（使用者定案）：選單→首頁→產品→服務→關於→實績→消息→聯絡→據點→留言
-const GROUPS: { id: string; icon: string; name: string; desc: string; paths: string[] }[] = [
-  { id: "menu", icon: "🧭", name: "改選單分類", desc: "網站最上面：新增／改名／排序選單與下拉", paths: ["menu", "customPages"] },
-  { id: "home", icon: "✏️", name: "改首頁", desc: "大圖標題、黑服務列、關於我們、選擇京和、ISO、聯絡橫幅", paths: ["heroImg", "hero", "home", "certificates"] },
-  { id: "products", icon: "🧪", name: "改產品", desc: "產品分類、名稱、照片、規格、上下架", paths: ["categories", "products", "n2oPage"] },
-  { id: "services", icon: "🛠", name: "改服務", desc: "六項服務的名稱、說明、照片", paths: ["services", "pages.services"] },
-  { id: "about", icon: "🏢", name: "改關於京和", desc: "公司簡介、沿革、榮譽、工安環保、加入我們", paths: ["pages.about"] },
-  { id: "partners", icon: "🤝", name: "改合作實績", desc: "實績文字與客戶標誌", paths: ["pages.partners"] },
-  { id: "news", icon: "📰", name: "發最新消息", desc: "公司消息、產業消息、人才招募", paths: ["news", "pages.news"] },
-  { id: "contact", icon: "✉️", name: "改聯絡我們", desc: "聯絡頁文字與表單標籤", paths: ["pages.contact", "ui"] },
-  { id: "locations", icon: "📍", name: "改據點與電話地址", desc: "五據點、電話、信箱、地址、營業時間（改一次全站同步）", paths: ["mapImg", "locations", "company"] },
-  { id: "inbox", icon: "💬", name: "看詢價留言", desc: "客人從網站送來的留言", paths: [] },
-  { id: "advanced", icon: "⚙️", name: "進階設定", desc: "平常不用打開：搜尋顯示文字、三語標題", paths: ["seo", "heroI18n"] },
+const GROUPS: { id: string; name: string; desc: string; paths: string[] }[] = [
+  { id: "menu", name: "改選單分類", desc: "網站最上面：新增／改名／排序選單與下拉", paths: ["menu", "customPages"] },
+  { id: "home", name: "改首頁", desc: "大圖標題、黑服務列、關於我們、選擇京和、ISO、聯絡橫幅", paths: ["heroImg", "hero", "home", "certificates"] },
+  { id: "products", name: "改產品", desc: "產品分類、名稱、照片、規格、上下架", paths: ["categories", "products", "n2oPage"] },
+  { id: "services", name: "改服務", desc: "六項服務的名稱、說明、照片", paths: ["services", "pages.services"] },
+  { id: "about", name: "改關於京和", desc: "公司簡介、沿革、榮譽、工安環保、加入我們", paths: ["pages.about"] },
+  { id: "partners", name: "改合作實績", desc: "實績文字與客戶標誌", paths: ["pages.partners"] },
+  { id: "news", name: "發最新消息", desc: "公司消息、產業消息、人才招募", paths: ["news", "pages.news"] },
+  { id: "contact", name: "改聯絡我們", desc: "聯絡頁文字與表單標籤", paths: ["pages.contact", "ui"] },
+  { id: "locations", name: "改據點與電話地址", desc: "五據點、電話、信箱、地址、營業時間（改一次全站同步）", paths: ["mapImg", "locations", "company"] },
+  { id: "inbox", name: "看詢價留言", desc: "客人從網站送來的留言", paths: [] },
+  { id: "advanced", name: "進階設定", desc: "平常不用打開：搜尋顯示文字、三語標題", paths: ["seo", "heroI18n"] },
 ];
 const LABELS: Record<string, string> = {
   name: "名稱", title: "標題", text: "文字", desc: "說明", img: "圖片", href: "連結", on: "顯示",
@@ -164,32 +164,32 @@ export default function AdminPage() {
   };
 
   if (authed === false) return (
-    <div className="login-box"><h1>請先登入</h1><p>後台需要管理員登入。</p><Link className="btn" href="/login/">前往登入</Link></div>);
-  if (!content) return <div className="login-box">載入中…</div>;
+    <div className="login-shell"><div className="login-box"><h1>請先登入</h1><p>後台需要管理員登入。</p><Link className="btn" href="/login/">前往登入</Link></div></div>);
+  if (!content) return <div className="login-shell"><div className="login-box">載入中…</div></div>;
   const g = GROUPS.find((x) => x.id === group);
 
   return (
-    <div>
+    <div className="admin-shell">
       <div className="admin-top">
         <div><b>JHG∧SES 京和網站管理</b> {demo && <span className="tag">示範模式</span>}</div>
-        <div style={{ fontSize: 14 }}>{demo ? "尚未接雲端：修改存在這台裝置，正式版同步所有客人" : "雲端已連線：儲存後客人即時看到"}　<Link href="/" style={{ color: "var(--mustard)", fontWeight: 800 }}>回前台</Link></div>
+        <div style={{ fontSize: 14 }}>{demo ? "尚未接雲端：修改存在這台裝置，正式版同步所有客人" : "雲端已連線：儲存後客人即時看到"}　<Link href="/" style={{ color: "#7fd4e8", fontWeight: 700 }}>回前台</Link></div>
       </div>
       <div className="admin-layout">
         <aside className="admin-side">
-          <button className={group === "dashboard" ? "on" : ""} onClick={() => setGroup("dashboard")}>🏠 總覽</button>
+          <button className={group === "dashboard" ? "on" : ""} onClick={() => setGroup("dashboard")}>總覽</button>
           {GROUPS.map((x) => (
-            <button key={x.id} className={group === x.id ? "on" : ""} onClick={() => setGroup(x.id)}>{x.icon} {x.name}</button>
+            <button key={x.id} className={group === x.id ? "on" : ""} onClick={() => setGroup(x.id)}>{x.name}</button>
           ))}
         </aside>
         <main className="admin-main">
           {group === "dashboard" ? (
             <>
-              <h1>想改什麼？點下面卡片就可以</h1>
+              <h1>網站內容總覽</h1>
               <p className="notice">後台順序照前台由上往下排：選單在最上面，往下依序是首頁、產品、服務、關於、實績、消息、聯絡、據點。不用懂電腦，改完按「儲存」就好。</p>
               <div className="cards3">
                 {GROUPS.map((x) => (
                   <button key={x.id} className="pcard" style={{ textAlign: "left", cursor: "pointer", background: "#fff" }} onClick={() => setGroup(x.id)}>
-                    <div className="tx"><div style={{ fontSize: 34 }}>{x.icon}</div><h3>{x.name}</h3><p>{x.desc}</p></div>
+                    <div className="tx"><h3>{x.name}</h3><p>{x.desc}</p></div>
                   </button>))}
               </div>
             </>
@@ -209,7 +209,7 @@ export default function AdminPage() {
           ) : (
             <>
               <button className="back-link" onClick={() => setGroup("dashboard")}>← 回總覽</button>
-              <h1>{g?.icon} {g?.name}</h1>
+              <h1>{g?.name}</h1>
               <p>{g?.desc}。改完按最下面「儲存」。</p>
               {VISUAL[group] && (
                 <div className="group-box visual-box">
@@ -223,7 +223,7 @@ export default function AdminPage() {
               )}
               {group === "menu" && (
                 <div className="group-box">
-                  <h3>🌐 語系（右上角繁體中文切換）</h3>
+                  <h3>語系（右上角繁體中文切換）</h3>
                   <p className="notice">新增語系後，會先出現在網站右上角的切換選單裡；各頁全文翻譯之後逐頁補，沒翻譯的地方先顯示繁體中文，不會空白。改完按最下面「儲存」。</p>
                   {(content.ui?.languages || []).map((l: any, i: number) => (
                     <div className="lang-row" key={i}>
@@ -241,9 +241,9 @@ export default function AdminPage() {
                   <p className="notice">選一種方式，客人按「{content.ui?.formBtn || "送出"}」就會照這個方式送。按鈕文字在上面畫面點了就能改。</p>
                   <div className="form-mode-grid">
                     {[
-                      { id: "inbox", title: "📥 送到後台收件匣", desc: "留言存在網站後台，點左邊「看詢價留言」查看（目前的方式）" },
-                      { id: "email", title: "✉️ 寄到信箱", desc: "開客人自己的郵件程式，寄到你填的信箱" },
-                      { id: "link", title: "🔗 連到外部連結", desc: "按送出直接開你填的網址，例如 LINE、Google 表單" },
+                      { id: "inbox", title: "送到後台收件匣", desc: "留言存在網站後台，點左邊「看詢價留言」查看（目前的方式）" },
+                      { id: "email", title: "寄到信箱", desc: "開客人自己的郵件程式，寄到你填的信箱" },
+                      { id: "link", title: "連到外部連結", desc: "按送出直接開你填的網址，例如 LINE、Google 表單" },
                     ].map((m) => (
                       <button key={m.id} type="button" className={`form-mode-btn${(content.ui?.formMode || "inbox") === m.id ? " on" : ""}`}
                         onClick={() => update("ui.formMode", m.id)}>

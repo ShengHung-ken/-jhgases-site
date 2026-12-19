@@ -510,3 +510,76 @@ footer .logo-img{max-height:56px}
 .lang-row input[type=text]{padding:10px;border:1px solid #ccd6da;font-size:16px}
 
 .lang-add-btn{display:block;width:100%;margin:14px 0;padding:14px;background:#fff8d6;border:2px dashed var(--mustard);color:var(--ink);font-size:17px;font-weight:900;cursor:pointer}
+
+/* 後台科技公司風（2026-12-19 使用者：不要太可愛、不要 AI 感）
+   只作用於後台外殼與登入頁；.visual-edit 內的前台同款畫面維持前台原樣，
+   僅新增按鈕/hover 提示/空圖框等後台操作元素跟著換。 */
+.admin-shell,.login-shell{--adm-ink:#1c2733;--adm-side:#17222d;--adm-line:#d8e0e6;--adm-muted:#5d6d7a;--adm-bg:#f4f6f8;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+.admin-shell{background:var(--adm-bg);min-height:100vh;color:#22303c}
+.admin-shell .admin-top{background:var(--adm-ink);color:#fff;padding:0 24px;min-height:56px;border-bottom:3px solid var(--cyan)}
+.admin-shell .admin-top b{font-size:17px;letter-spacing:1px}
+.admin-shell .admin-top .tag{background:transparent;border:1px solid #7fd4e8;color:#7fd4e8;font-weight:600;font-size:12px;padding:2px 10px;border-radius:3px;margin-left:10px}
+.admin-shell .admin-layout{max-width:none;margin:0;min-height:calc(100vh - 56px)}
+.admin-shell .admin-side{width:232px;background:var(--adm-side);border-right:0;padding:18px 0}
+.admin-shell .admin-side button{padding:12px 24px;font-size:15px;font-weight:500;color:#b9c6d2;border-left:3px solid transparent}
+.admin-shell .admin-side button:hover{color:#fff;background:rgba(255,255,255,.05)}
+.admin-shell .admin-side button.on{background:rgba(0,166,200,.16);color:#fff;box-shadow:none;border-left:3px solid var(--cyan);font-weight:700}
+.admin-shell .admin-main{background:#fff;padding:32px 36px 120px}
+.admin-shell .admin-main>h1{font-size:24px;font-weight:800;color:var(--adm-ink);letter-spacing:.5px}
+.admin-shell .admin-main>p{color:var(--adm-muted)}
+.admin-shell .back-link{color:#007a94;font-weight:700;font-size:14px}
+.admin-shell .back-link:hover{color:var(--cyan)}
+.admin-shell .notice{background:#f0f4f7;border-left:3px solid var(--cyan);color:#33475a;padding:12px 16px;font-size:15px;border-radius:0 4px 4px 0}
+.admin-shell .group-box,.admin-shell .panel{background:#fff;border:1px solid var(--adm-line);border-radius:6px;padding:22px}
+.admin-shell .group-box>h3{color:var(--adm-ink);font-size:17px;font-weight:800}
+.admin-shell .arr-item{background:#fbfdfe;border:1px solid #e3eaef;border-radius:4px}
+.admin-shell details.fold{border:1px solid var(--adm-line);border-radius:6px}
+.admin-shell details.fold>summary::after{color:#007a94}
+.admin-shell .field label{color:#33475a;font-weight:700;font-size:14px}
+.admin-shell .field input[type=text],.admin-shell .field textarea,.admin-shell .field select,.admin-shell .lang-row input[type=text]{border:1px solid #bfcdd6;border-radius:4px;padding:10px 12px}
+.admin-shell .field input:focus,.admin-shell .field textarea:focus,.admin-shell .field select:focus{outline:2px solid rgba(0,166,200,.35);border-color:var(--cyan)}
+.admin-shell .small-btn{background:#fff;border:1px solid #bfcdd6;color:#33475a;border-radius:4px;font-weight:600;padding:8px 14px}
+.admin-shell .small-btn:hover{border-color:var(--cyan);color:#007a94}
+.admin-shell .save-bar{background:#fff;border-top:1px solid var(--adm-line);padding:14px 0}
+.admin-shell .big-save,.login-shell .big-save{background:var(--cyan);color:#fff;border:0;border-radius:4px;padding:13px 40px;font-size:16px;font-weight:700;cursor:pointer}
+.admin-shell .big-save:hover,.login-shell .big-save:hover{background:#008fb0}
+.admin-shell .form-mode-btn{border:1px solid #bfcdd6;border-radius:6px;padding:16px}
+.admin-shell .form-mode-btn.on{border-color:var(--cyan);background:#eef7fa;box-shadow:inset 0 0 0 1px var(--cyan)}
+.admin-shell .lang-add-btn{background:#fff;border:1px dashed #9db6c2;color:#007a94;font-size:15px;font-weight:700;padding:12px;border-radius:4px}
+.admin-shell .lang-add-btn:hover{border-color:var(--cyan);background:#eef7fa}
+/* 總覽卡片：俐落細框，不用前台 pcard 的黃色裝飾 */
+.admin-shell .pcard{border:1px solid var(--adm-line);border-radius:6px;padding:24px}
+.admin-shell .pcard::after{display:none}
+.admin-shell .pcard .tx{border-left:0;padding-left:0;margin-top:0;min-height:0}
+.admin-shell .pcard h3{font-size:18px;color:var(--adm-ink);margin-bottom:6px}
+.admin-shell .pcard p{color:var(--adm-muted);font-size:14px}
+.admin-shell .pcard:hover{border-color:var(--cyan);background:#f7fbfd}
+.admin-shell .pcard:hover p{color:var(--adm-muted)}
+/* 視覺編輯外框與後台操作元素（內部前台畫面不動） */
+.admin-shell .visual-edit{border:1px solid #9db6c2;border-radius:4px}
+.admin-shell .visual-edit [data-edit-img]:hover{outline:3px solid var(--cyan);outline-offset:-3px}
+.admin-shell .visual-edit [data-edit-text]:hover{outline:2px dashed var(--cyan);background:rgba(0,166,200,.10)}
+.admin-shell .visual-edit .edit-img-empty{border:1px dashed #9db6c2;background:#f0f6f9;color:#007a94;font-weight:700;font-size:16px;border-radius:4px}
+.admin-shell .visual-edit .edit-text-empty{color:#007a94}
+.admin-shell .visual-edit .visual-add-btn{background:#fff;border:1px dashed #9db6c2;color:#007a94;font-size:15px;font-weight:700;padding:13px;border-radius:4px}
+.admin-shell .visual-edit .visual-add-btn:hover{background:#eef7fa;border-color:var(--cyan)}
+.admin-shell .visual-edit .visual-add-btn.big{font-size:16px;padding:15px}
+.admin-shell .visual-edit .drop .visual-add-btn{font-size:14px;padding:9px}
+.admin-shell .edit-modal{border-radius:6px;box-shadow:0 12px 36px rgba(16,32,44,.28)}
+.admin-shell .edit-modal h3{color:var(--adm-ink)}
+.admin-shell .edit-modal input,.admin-shell .edit-modal textarea{border:1px solid #bfcdd6;border-radius:4px}
+.admin-shell .edit-modal input:focus,.admin-shell .edit-modal textarea:focus{outline:2px solid rgba(0,166,200,.35);border-color:var(--cyan)}
+/* 登入頁 */
+.login-shell{background:#eef2f5;min-height:100vh;padding:24px 16px}
+.login-shell .login-box{max-width:420px;margin:9vh auto;background:#fff;padding:36px 34px;border:1px solid var(--adm-line);border-top:3px solid var(--cyan);border-radius:6px;box-shadow:0 8px 28px rgba(16,32,44,.10)}
+.login-shell .login-box h1{color:var(--adm-ink);font-size:22px;letter-spacing:1px;margin-bottom:20px}
+.login-shell .notice{background:#f0f4f7;border-left:3px solid var(--cyan);color:#33475a;padding:12px 16px;font-size:14px;border-radius:0 4px 4px 0}
+.login-shell .field label{color:#33475a;font-weight:700;font-size:14px}
+.login-shell .field input{border:1px solid #bfcdd6;border-radius:4px;padding:11px 12px}
+.login-shell .field input:focus{outline:2px solid rgba(0,166,200,.35);border-color:var(--cyan)}
+@media(max-width:1020px){
+ .admin-shell .admin-side{width:100%;display:flex;overflow-x:auto;padding:8px}
+ .admin-shell .admin-side button{white-space:nowrap;width:auto;border-left:0;border-bottom:3px solid transparent}
+ .admin-shell .admin-side button.on{border-left:0;border-bottom:3px solid var(--cyan)}
+ .admin-shell .admin-main{padding:22px 18px 120px}
+}
