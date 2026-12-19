@@ -55,6 +55,47 @@ function setPath(o: any, path: string, v: any) {
   cur[ks[ks.length - 1]] = v;
 }
 
+
+// 選單連結設定：站內頁面/區塊清單（href 沿用既有格式，routeHref 轉前台路由）
+function linkOptions(c: any): { group: string; items: { label: string; href: string }[] }[] {
+  const about = c.pages?.about || {};
+  return [
+    { group: "主要頁面", items: [
+      { label: "首頁", href: "index.html" },
+      { label: "關於京和（整頁）", href: "about.html" },
+      { label: "產品資訊（整頁）", href: "products.html" },
+      { label: "服務項目（整頁）", href: "services.html" },
+      { label: "合作實績（整頁）", href: "partners.html" },
+      { label: "最新消息（整頁）", href: "news.html" },
+      { label: "聯絡我們（整頁）", href: "contact.html" },
+    ]},
+    { group: "關於京和的區塊", items: [
+      { label: `關於京和－${about.intro?.title || "公司簡介"}`, href: "about.html#intro" },
+      { label: `關於京和－${about.timelineTitle || "公司沿革"}`, href: "about.html#timeline" },
+      { label: `關於京和－${about.glory?.title || "榮譽事蹟"}`, href: "about.html#glory" },
+      { label: `關於京和－${about.safety?.title || "工安環保"}`, href: "about.html#safety" },
+      { label: `關於京和－${c.certificates?.title || "ISO證書"}`, href: "about.html#iso" },
+      { label: `關於京和－${about.join?.title || "加入我們"}`, href: "about.html#join" },
+      ...(about.extraSections || []).map((x: any, i: number) => ({ label: `關於京和－${x.title || `段落${i + 1}`}`, href: `about.html#extra-${i}` })),
+    ]},
+    { group: "產品資訊的分類", items: (c.categories || []).filter((x: any) => x.on !== false).map((x: any) => ({ label: `產品資訊－${x.name}`, href: `products.html#${x.id}` })) },
+    { group: "產品詳細頁", items: (c.products || []).filter((x: any) => x.on !== false).map((x: any) => ({ label: `產品－${x.name}`, href: (DEFAULT_CONTENT.products || []).some((d: any) => d.id === x.id) ? `/products/${x.id}/` : `/products/detail/?id=${encodeURIComponent(x.id)}` })) },
+    { group: "服務項目的區塊", items: (c.services || []).map((x: any) => ({ label: `服務項目－${x.name}`, href: `services.html#${x.id}` })) },
+    { group: "最新消息的區塊", items: [
+      { label: `最新消息－${c.pages?.news?.filterCompany || "公司消息"}`, href: "news.html#company" },
+      { label: `最新消息－${c.pages?.news?.filterIndustry || "產業消息"}`, href: "news.html#industry" },
+      { label: `最新消息－${c.pages?.news?.recruit?.title || "人才招募"}`, href: "news.html#recruit" },
+    ]},
+    { group: "自己新增的頁面", items: (c.customPages || []).map((x: any) => ({ label: `自訂頁面－${x.title}`, href: `page.html?id=${x.id}` })) },
+  ].filter((g) => g.items.length);
+}
+function describeHref(c: any, href: string): string {
+  if (!href) return "尚未設定";
+  if (/^https?:\/\//.test(href)) return `外部網站：${href}`;
+  for (const g of linkOptions(c)) for (const it of g.items) if (it.href === href) return it.label;
+  return href;
+}
+
 export default function AdminPage() {
   const [content, setContent] = useState<any>(null);
   const [group, setGroup] = useState("dashboard");
@@ -65,6 +106,7 @@ export default function AdminPage() {
   const [inbox, setInbox] = useState<any[]>([]);
   const [editing, setEditing] = useState<{ path: string; value: string } | null>(null);
   const [imgAction, setImgAction] = useState<string | null>(null);
+  const [linkSet, setLinkSet] = useState<{ path: string; name: string; mode: string; target: string; url: string; err: string; hrefKey: string; nameKey: string } | null>(null);
   const [detailSlug, setDetailSlug] = useState("n2o");
   const fileRef = useRef<HTMLInputElement>(null);
   const imgPathRef = useRef<string>("");
@@ -173,8 +215,52 @@ export default function AdminPage() {
     });
     setDirty(true); setSaved("");
   }
+
+  function openLinkSetting(path: string, hrefKey = "href", nameKey = "name", def = "") {
+    const item = getPath(content, path) || {};
+    const href = String(item[hrefKey] || def || "");
+    const isExt = /^https?:\/\//.test(href);
+    const isCustom = href.startsWith("page.html?id=");
+    setLinkSet({ path, name: item[nameKey] || "", mode: isExt ? "external" : isCustom ? "custom" : "internal",
+      target: isExt ? "index.html" : href || "index.html", url: isExt ? href : "", err: "", hrefKey, nameKey });
+  }
+  function scrollToCustomPage(pageId: string) {
+    setTimeout(() => document.getElementById(`custom-edit-${pageId}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+  }
+  function applyLink(href: string) {
+    if (!linkSet) return;
+    const { path, name } = linkSet;
+    setContent((prev: any) => {
+      const next = structuredClone(prev);
+      const item = getPath(next, path);
+      if (item) {
+        item[linkSet.hrefKey] = href;
+        if (name.trim()) item[linkSet.nameKey] = name.trim();
+        if (linkSet.nameKey === "btn" && !item.btn) item.btn = "了解更多";
+        if (/^menu\.\d+$/.test(path)) item.type = href.startsWith("page.html?id=") ? "custom" : /^https?:\/\//.test(href) ? "external" : "page";
+      }
+      return next;
+    });
+    setDirty(true); setSaved("");
+  }
+  function createCustomForLink() {
+    if (!linkSet) return;
+    const id = `page-${Date.now().toString(36)}`;
+    const title = linkSet.name.trim() || "新頁面";
+    setContent((prev: any) => {
+      const next = structuredClone(prev);
+      next.customPages = [...(next.customPages || []), { id, title, en: "Page", bannerImg: "", intro: "這是新頁面，點文字就能改，點照片就能換照片。", img: "", sections: [{ title: "段落標題", text: "段落內容，點我修改", img: "" }] }];
+      const item = getPath(next, linkSet.path);
+      if (item) { item[linkSet.hrefKey] = `page.html?id=${id}`; if (linkSet.nameKey === "name" && title) item.name = title; if (/^menu\.\d+$/.test(linkSet.path)) item.type = "custom"; }
+      return next;
+    });
+    setDirty(true); setSaved(""); setLinkSet(null);
+    scrollToCustomPage(id);
+  }
   function onVisualClick(e: any) {
     const t = e.target as HTMLElement;
+    const setBtn = t.closest("[data-link-setting]") as HTMLElement | null;
+    if (setBtn?.dataset.linkSetting) { e.preventDefault(); e.stopPropagation(); openLinkSetting(setBtn.dataset.linkSetting, setBtn.dataset.linkHrefKey || "href", setBtn.dataset.linkNameKey || "name", setBtn.dataset.linkDefault || ""); return; }
     const delBtn = t.closest("[data-del]") as HTMLElement | null;
     if (delBtn?.dataset.del) { e.preventDefault(); e.stopPropagation(); deleteItem(delBtn.dataset.del); return; }
     const addBtn = t.closest("[data-add],[data-add-product],[data-add-custom-section],[data-add-dropdown],[data-add-spec]") as HTMLElement | null;
@@ -212,9 +298,9 @@ export default function AdminPage() {
     if (t.closest("a")) { e.preventDefault(); return; }
   }
   const VISUAL: Record<string, any> = {
-    menu: <><Header /><div className="wrap" style={{ padding: "18px 20px" }}><button type="button" className="visual-add-btn big" data-add="menu-category">＋ 新增選單分類（自動建新頁面）</button><p style={{ color: "#667" }}>選單名稱點了就能改；每個分類底下平鋪它的下拉項目，點名稱改字、按「＋ 新增下拉項目」新增。Logo 點了換圖片，Logo 文字在下方「Logo 文字」欄位改。每個分類底下有「刪除這個分類」、下拉項目旁有「刪除」；排序在下方進階完整欄位。</p></div>
+    menu: <><Header /><div className="wrap" style={{ padding: "18px 20px" }}><button type="button" className="visual-add-btn big" data-add="menu-category">＋ 新增選單分類（自動建新頁面）</button><p style={{ color: "#667" }}>選單名稱點了就能改；每個分類底下平鋪它的下拉項目，點名稱改字、按「設定」決定點下去連到哪裡（站內頁面／自己建新頁面／外部網站）、按「＋ 新增下拉項目」新增。分類本身點下去連到哪，用分類底下的「設定這個分類連到哪」。Logo 點了換圖片，Logo 文字在下方「Logo 文字」欄位改。每個分類底下有「刪除這個分類」、下拉項目旁有「刪除」；排序在下方進階完整欄位。</p></div>
       {(content?.customPages || []).map((cp: any, pi: number) => (
-        <div key={cp.id || pi}><h3 style={{ padding: "10px 20px 0" }}>自訂頁面：{cp.title}（前台同款，點照片／文字直接改）</h3><CustomPageView pi={pi} bare /></div>))}</>,
+        <div key={cp.id || pi} id={`custom-edit-${cp.id}`}><h3 style={{ padding: "10px 20px 0" }}>自訂頁面：{cp.title}（前台同款，點照片／文字直接改）</h3><CustomPageView pi={pi} bare /></div>))}</>,
     home: <HomePage bare />,
     products: <><ProductsPage bare />
       <div className="wrap" style={{ padding: "18px 20px" }}><h3>產品詳細頁（客人點產品進去看到的頁面）</h3>
@@ -372,6 +458,79 @@ export default function AdminPage() {
           </div>
         </div>
       )}
+
+      {linkSet && (() => {
+        const cur = getPath(content, linkSet.path) || {};
+        const curHref = String(cur[linkSet.hrefKey] || "");
+        const customId = curHref.startsWith("page.html?id=") ? curHref.slice("page.html?id=".length) : "";
+        const customPage = customId ? (content.customPages || []).find((x: any) => x.id === customId) : null;
+        const isCat = /^menu\.\d+$/.test(linkSet.path);
+        return (
+        <div className="edit-modal-bg" onClick={() => setLinkSet(null)}>
+          <div className="edit-modal wide" onClick={(e) => e.stopPropagation()}>
+            <h3>設定點下去連到哪{linkSet.name ? `：「${linkSet.name}」` : ""}</h3>
+            <p className="link-cur">目前連到：<b>{curHref ? describeHref(content, curHref) : "尚未設定（前台這個按鈕/標誌目前不能點或用預設連結）"}</b>。改完按「確定」，再按最下面「儲存」，客人點了就會去新的地方。</p>
+            <div className="field"><label>{linkSet.nameKey === "btn" ? "按鈕文字" : "名稱"}</label>
+              <input type="text" value={linkSet.name} onChange={(e) => setLinkSet({ ...linkSet, name: e.target.value, err: "" })} /></div>
+            <div className="link-mode-grid">
+              {[
+                { id: "internal", title: "連到網站裡的頁面", desc: "選現有的頁面或區塊，例如產品資訊－特殊氣體" },
+                { id: "custom", title: "建立新頁面自己編輯", desc: "自動建一頁，標題、段落、照片自己點著改" },
+                { id: "external", title: "連到外部網站", desc: "填網址，例如 LINE、Google 表單、104" },
+              ].map((m) => (
+                <button key={m.id} type="button" className={`link-mode-btn${linkSet.mode === m.id ? " on" : ""}`}
+                  onClick={() => setLinkSet({ ...linkSet, mode: m.id, err: "" })}>
+                  <b>{m.title}</b><span>{m.desc}</span>
+                </button>
+              ))}
+            </div>
+            {linkSet.mode === "internal" && (
+              <div className="field"><label>點下去要去哪一頁／哪個區塊</label>
+                <select value={linkSet.target} onChange={(e) => setLinkSet({ ...linkSet, target: e.target.value, err: "" })}>
+                  {linkOptions(content).map((g) => (
+                    <optgroup key={g.group} label={g.group}>
+                      {g.items.map((it) => <option key={it.href} value={it.href}>{it.label}</option>)}
+                    </optgroup>
+                  ))}
+                  {!linkOptions(content).some((g) => g.items.some((it) => it.href === linkSet.target)) && linkSet.target && <option value={linkSet.target}>目前的連結（{linkSet.target}）</option>}
+                </select></div>
+            )}
+            {linkSet.mode === "custom" && (
+              customPage ? (
+                <div>
+                  <p style={{ color: "#445", lineHeight: 1.8 }}>已經連到自己新增的頁面「<b>{customPage.title}</b>」。內容在這個分組下方就能點著改（標題、段落、照片）。</p>
+                  <button type="button" className="big-save" onClick={() => { setLinkSet(null); scrollToCustomPage(customPage.id); }}>編輯這個頁面內容</button>
+                </div>
+              ) : (
+                <div>
+                  <p style={{ color: "#445", lineHeight: 1.8 }}>按下面按鈕會自動建立一個新頁面（用上面的名稱當標題），並直接跳到編輯區讓你改標題、段落和照片。記得最後按「儲存」。</p>
+                  <button type="button" className="big-save" onClick={createCustomForLink}>建立新頁面並編輯內容</button>
+                </div>
+              )
+            )}
+            {linkSet.mode === "external" && (
+              <div className="field"><label>外部網站網址</label>
+                <input type="text" value={linkSet.url} placeholder="https://lin.ee/xxxx" onChange={(e) => setLinkSet({ ...linkSet, url: e.target.value, err: "" })} />
+                <p style={{ color: "#667", lineHeight: 1.7 }}>只接受 https:// 或 http:// 開頭的網址，客人點了會在新分頁開啟。</p></div>
+            )}
+            {linkSet.err && <p className="link-err">{linkSet.err}</p>}
+            <div className="row-btns" style={{ justifyContent: "flex-end", marginTop: 16 }}>
+              <button className="small-btn" onClick={() => setLinkSet(null)}>取消</button>
+              {linkSet.mode !== "custom" && <button className="big-save" onClick={() => {
+                if (!linkSet.name.trim()) { setLinkSet({ ...linkSet, err: "名稱不能空白。" }); return; }
+                if (linkSet.mode === "external") {
+                  const url = linkSet.url.trim();
+                  let ok = false;
+                  try { const u = new URL(url); ok = u.protocol === "https:" || u.protocol === "http:"; } catch {}
+                  if (!ok) { setLinkSet({ ...linkSet, err: "網址格式不對，請填 https:// 或 http:// 開頭的完整網址。" }); return; }
+                  applyLink(url);
+                } else applyLink(linkSet.target);
+                setLinkSet(null);
+              }}>確定</button>}
+            </div>
+          </div>
+        </div>);
+      })()}
       {imgAction && (
         <div className="edit-modal-bg" onClick={() => setImgAction(null)}>
           <div className="edit-modal" onClick={(e) => e.stopPropagation()}>

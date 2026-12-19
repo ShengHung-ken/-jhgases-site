@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { useContent } from "@/lib/content";
-import { Header, Footer, Banner, Locations, ContactForm, imgSrc } from "./chrome";
+import { Header, Footer, Banner, Locations, ContactForm, imgSrc, routeHref, extProps, telHref, SetLinkBtn } from "./chrome";
 import defaults from "@/lib/default-content.json";
 const BUILT_SLUGS = new Set((defaults as any).products.map((x: any) => x.id));
 export const productHref = (id: string) => BUILT_SLUGS.has(id) ? `/products/${id}/` : `/products/detail/?id=${encodeURIComponent(id)}`;
@@ -20,19 +20,17 @@ export function HomePage({ bare = false }: { bare?: boolean } = {}) {
       {!bare && <Header home />}
       <main>
         <section className="hero" data-edit-img="heroImg" style={{ backgroundImage: c.heroImg ? `linear-gradient(rgba(4,42,56,.55),rgba(4,42,56,.35)),url(${imgSrc(c.heroImg)})` : "linear-gradient(rgba(4,42,56,.55),rgba(4,42,56,.35))" }}>
-          <button className="hero-arrow l" aria-label="上一張主視覺"><span data-edit-text="ui.heroPrev">{c.ui.heroPrev}</span></button>
           <div className="wrap"><div className="hero-copy">
             <p className="hero-kicker" data-edit-text={heroT.kicker ? `heroI18n.${lang}.kicker` : "hero.kicker"}>{heroT.kicker || c.hero.kicker}</p>
             <h1 data-edit-text={heroT.title ? `heroI18n.${lang}.title` : "hero.title"}>{heroT.title || c.hero.title}</h1>
             <p className="en"><span data-edit-text="hero.en1">{c.hero.en1}</span><br /><span data-edit-text="hero.en2">{c.hero.en2}</span></p>
             <p className="sub" data-edit-text="hero.sub">{c.hero.sub}</p>
           </div></div>
-          <button className="hero-arrow r" aria-label="下一張主視覺"><span data-edit-text="ui.heroNext">{c.ui.heroNext}</span></button>
         </section>
         <section className="svcbar" data-edit-img="home.svcbar.bgImg" style={c.home.svcbar.bgImg ? { backgroundImage: `linear-gradient(rgba(10,12,16,.78),rgba(10,12,16,.78)),url(${imgSrc(c.home.svcbar.bgImg)})`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}><div className="wrap">
           <div className="lead"><div className="serif" data-edit-text="home.svcbar.en">{c.home.svcbar.en}</div><h2 data-edit-text="home.svcbar.title">{c.home.svcbar.title}</h2></div>
           <div className="cols">{c.home.svcbar.items.map((i: any, k: number) => (
-            <div className="col" key={k}><span className="ic" data-edit-img={`home.svcbar.items.${k}.iconImg`}>{i.iconImg ? <img className="icon-img" src={imgSrc(i.iconImg)} alt="" /> : i.icon}</span><span data-edit-text={`home.svcbar.items.${k}.text`}>{i.text}</span><button type="button" className="visual-del-btn small" data-del={`home.svcbar.items.${k}`}>刪除</button></div>))}</div>
+            <div className="col" key={k}><Link href={routeHref(i.href || "services.html")} {...extProps(i.href)} style={{color:"inherit"}}><span className="ic" data-edit-img={`home.svcbar.items.${k}.iconImg`}>{i.iconImg ? <img className="icon-img" src={imgSrc(i.iconImg)} alt="" /> : i.icon}</span><span data-edit-text={`home.svcbar.items.${k}.text`}>{i.text}</span></Link><SetLinkBtn path={`home.svcbar.items.${k}`} nameKey="text" def="services.html" /><button type="button" className="visual-del-btn small" data-del={`home.svcbar.items.${k}`}>刪除</button></div>))}</div>
           <button type="button" className="visual-add-btn" data-add="svcbar-item">＋ 新增服務列小項目（小圖＋文字）</button>
         </div></section>
         <section className="blk prod-sec"><div className="wrap center">
@@ -57,7 +55,7 @@ export function HomePage({ bare = false }: { bare?: boolean } = {}) {
           <div className="about-panel">
             <div className="serif eyebrow" data-edit-text="home.about.en">{c.home.about.en}</div><h2 data-edit-text="home.about.title">{c.home.about.title}</h2>
             <p data-edit-text="home.about.text" dangerouslySetInnerHTML={rich(c.home.about.text)} />
-            <Link className="readmore" href="/about/"><span data-edit-text="home.about.btn">{c.home.about.btn}</span> <i>›</i></Link>
+            <Link className="readmore" href={routeHref(c.home.about.href || "about.html")} {...extProps(c.home.about.href)}><span data-edit-text="home.about.btn">{c.home.about.btn}</span> <i>›</i></Link><SetLinkBtn path="home.about" nameKey="btn" def="about.html" />
           </div>
         </div></div></section>
         <section className="blk"><div className="wrap">
@@ -92,7 +90,7 @@ export function HomePage({ bare = false }: { bare?: boolean } = {}) {
         <section className="cta" data-edit-img="home.cta.bgImg" style={c.home.cta.bgImg ? { backgroundImage: `linear-gradient(rgba(10,12,16,.78),rgba(10,12,16,.78)),url(${imgSrc(c.home.cta.bgImg)})`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}><div className="wrap">
           <div><div className="serif" data-edit-text="home.cta.en">{c.home.cta.en}</div>
             <h2><span data-edit-text="home.cta.title1">{c.home.cta.title1}</span><br /><span data-edit-text="home.cta.title2">{c.home.cta.title2}</span></h2></div>
-          <Link className="btn" href="/contact/"><span data-edit-text="home.cta.btn">{c.home.cta.btn}</span></Link>
+          <Link className="btn" href={routeHref(c.home.cta.href || "contact.html")} {...extProps(c.home.cta.href)}><span data-edit-text="home.cta.btn">{c.home.cta.btn}</span></Link><SetLinkBtn path="home.cta" nameKey="btn" def="contact.html" />
         </div></section>
         <section className="blk"><div className="wrap">
           <div className="serif eyebrow" data-edit-text="home.newsSec.en">{c.home.newsSec.en}</div><h2 className="sec" data-edit-text="home.newsSec.title">{c.home.newsSec.title}</h2>
@@ -100,7 +98,7 @@ export function HomePage({ bare = false }: { bare?: boolean } = {}) {
             <article className="ncard" key={n.id}>
               {n.img ? <img data-edit-img={`news.${ni}.img`} src={imgSrc(n.img)} alt="最新消息示意圖" loading="lazy" /> : <EmptyImg path={`news.${ni}.img`} />}
               <h3 data-edit-text={`news.${ni}.title`}>{n.title}</h3><div className="date" data-edit-text={`news.${ni}.date`}>{n.date}</div>
-              <Link className="readmore" href="/news/"><span data-edit-text="ui.readMore">{c.ui.readMore}</span> <i>›</i></Link>
+              <Link className="readmore" href={routeHref(c.ui.readMoreHref || "news.html")} {...extProps(c.ui.readMoreHref)}><span data-edit-text="ui.readMore">{c.ui.readMore}</span> <i>›</i></Link><SetLinkBtn path="ui" hrefKey="readMoreHref" nameKey="readMore" def="news.html" />
             </article>))}</div>
         </div></section>
         <Locations />
@@ -127,6 +125,8 @@ export function AboutPage({ bare = false }: { bare?: boolean } = {}) {
       <div className="serif eyebrow" data-edit-text={`${path}.en`}>{s.en}</div><h2 className="sec" data-edit-text={`${path}.title`}>{s.title}</h2>
       {s.img ? <img data-edit-img={`${path}.img`} src={imgSrc(s.img)} alt={s.title} style={{ maxWidth: 720, width: "100%", margin: "18px 0" }} /> : <EmptyImg path={`${path}.img`} />}
       <p data-edit-text={`${path}.text`} style={{ lineHeight: 1.9, color: "#445" }}>{s.text}</p>
+      {s.href ? <p><Link className="btn" href={routeHref(s.href)} {...extProps(s.href)}><span data-edit-text={`${path}.btn`}>{s.btn || "了解更多"}</span></Link></p> : null}
+      <SetLinkBtn path={path} nameKey="btn" label="設定這段的按鈕連到哪（沒設定就不顯示按鈕）" />
       {delPath && <button type="button" className="visual-del-btn" data-del={delPath}>刪除這個段落</button>}
     </div></section>
   );
@@ -173,7 +173,7 @@ function ProductsInner({ bare = false }: { bare?: boolean } = {}) {
           <div className="serif eyebrow" data-edit-text={`categories.${ci}.en`}>{cat.en}</div><h2 className="sec" data-edit-text={`categories.${ci}.name`}>{cat.name}</h2>
           {cat.img ? <img className="visual-only-img" data-edit-img={`categories.${ci}.img`} src={imgSrc(cat.img)} alt={cat.name} style={{ maxWidth: 720, width: "100%", margin: "14px 0" }} /> : <EmptyImg path={`categories.${ci}.img`} label="＋ 點我加分類照片" />}
           <p data-edit-text={`categories.${ci}.sub`} style={{ color: "#667" }}>{cat.sub}</p>
-          {cat.note && <p><span data-edit-text={`categories.${ci}.note`}>{cat.note}</span><Link href="/contact/"><span data-edit-text={`categories.${ci}.noteLink`}>{cat.noteLink}</span></Link><span data-edit-text={`categories.${ci}.noteEnd`}>{cat.noteEnd}</span></p>}
+          {cat.note && <p><span data-edit-text={`categories.${ci}.note`}>{cat.note}</span><Link href={routeHref(cat.noteHref || "contact.html")} {...extProps(cat.noteHref)}><span data-edit-text={`categories.${ci}.noteLink`}>{cat.noteLink}</span></Link><SetLinkBtn path={`categories.${ci}`} hrefKey="noteHref" nameKey="noteLink" def="contact.html" /><span data-edit-text={`categories.${ci}.noteEnd`}>{cat.noteEnd}</span></p>}
           <div className="news-grid" style={{ marginTop: 22 }}>
             {c.products.map((x: any, xi: number) => ({ x, xi })).filter(({ x }: any) => x.cat === cat.id && x.on !== false && match(x)).map(({ x, xi }: any) => (
               <article className="ncard" key={x.id}>
@@ -182,7 +182,7 @@ function ProductsInner({ bare = false }: { bare?: boolean } = {}) {
                 <p data-edit-text={`products.${xi}.desc`} style={{ color: "#667" }}>{x.desc}</p>
                 <button className="small-btn" onClick={() => {
                   try { const l = JSON.parse(localStorage.getItem("jhs_inquiry") || "[]"); l.push(x.name); localStorage.setItem("jhs_inquiry", JSON.stringify(l)); } catch {}
-                  alert(`已加入詢價：${x.name}，請用頁尾表單送出。`);
+                  document.getElementById("contact-form")?.scrollIntoView({ behavior: "smooth" });
                 }}><span data-edit-text="ui.addInquiryBtn">{c.ui.addInquiryBtn}</span></button>
                 <button type="button" className="visual-del-btn" data-del={`products.${xi}`}>刪除這個產品</button>
               </article>))}
@@ -210,7 +210,7 @@ export function ProductDetail({ slug, bare = false }: { slug: string; bare?: boo
   const isN2o = slug === "n2o";
   return (
     <Shell en={c.n2oPage.bannerEn} img={c.n2oPage.bannerImg} imgPath="n2oPage.bannerImg" enPath="n2oPage.bannerEn" titlePath={`products.${xi}.name`} title={x.name} bare={bare}
-      crumb={<><span data-edit-text="ui.crumbHome">{c.ui.crumbHome}</span> / <span data-edit-text="n2oPage.crumbMid">{c.n2oPage.crumbMid}</span> <span data-edit-text={`products.${xi}.name`}>{x.name}</span></>}>
+      crumb={<><Link href="/" style={{color:"inherit"}}><span data-edit-text="ui.crumbHome">{c.ui.crumbHome}</span></Link> / <span data-edit-text="n2oPage.crumbMid">{c.n2oPage.crumbMid}</span> <span data-edit-text={`products.${xi}.name`}>{x.name}</span></>}>
       <section className="blk"><div className="wrap">
         <div className="serif eyebrow" data-edit-text={cat ? `categories.${ci}.en` : "n2oPage.en"}>{cat?.en || c.n2oPage.en}</div>
         <h2 className="sec" data-edit-text={`products.${xi}.name`}>{x.name}</h2>
@@ -229,8 +229,8 @@ export function ProductDetail({ slug, bare = false }: { slug: string; bare?: boo
         )}
         <button type="button" className="visual-add-btn" data-add-spec={xi}>＋ 新增規格列</button>
         <div className="row-btns" style={{ marginTop: 22 }}>
-          <Link className="btn" href="/contact/"><span data-edit-text="n2oPage.inquiryBtn">{c.n2oPage.inquiryBtn}</span></Link>
-          <Link className="small-btn" href="/products/"><span data-edit-text="n2oPage.contactBtn">{c.n2oPage.contactBtn}</span>／<span data-edit-text="n2oPage.backBtn">{c.n2oPage.backBtn || "回產品資訊"}</span></Link>
+          <Link className="btn" href={routeHref(c.n2oPage.inquiryHref || "contact.html")} {...extProps(c.n2oPage.inquiryHref)}><span data-edit-text="n2oPage.inquiryBtn">{c.n2oPage.inquiryBtn}</span></Link><SetLinkBtn path="n2oPage" hrefKey="inquiryHref" nameKey="inquiryBtn" def="contact.html" />
+          <Link className="small-btn" href={routeHref(c.n2oPage.contactHref || "products.html")} {...extProps(c.n2oPage.contactHref)}><span data-edit-text="n2oPage.contactBtn">{c.n2oPage.contactBtn}</span>／<span data-edit-text="n2oPage.backBtn">{c.n2oPage.backBtn || "回產品資訊"}</span></Link><SetLinkBtn path="n2oPage" hrefKey="contactHref" nameKey="contactBtn" def="products.html" />
         </div>
       </div></section>
     </Shell>
@@ -246,7 +246,7 @@ export function ServicesPage({ bare = false }: { bare?: boolean } = {}) {
           <div className="serif eyebrow" data-edit-text="pages.services.en">{p.en}</div><h2 className="sec"><span data-edit-img={`services.${si}.iconImg`}>{s.iconImg ? <img className="icon-img inline" src={imgSrc(s.iconImg)} alt="" /> : s.icon}</span> <span data-edit-text={`services.${si}.name`}>{s.name}</span></h2>
           {s.img ? <img data-edit-img={`services.${si}.img`} src={imgSrc(s.img)} alt={s.name} style={{ maxWidth: 720, width: "100%", margin: "16px 0" }} /> : <EmptyImg path={`services.${si}.img`} />}
           <p data-edit-text={`services.${si}.desc`} style={{ lineHeight: 1.9, color: "#445" }}>{s.desc}</p>
-          <Link className="btn" href="/contact/"><span data-edit-text="ui.serviceBtn">{c.ui.serviceBtn}</span></Link>
+          <Link className="btn" href={routeHref(s.btnHref || "contact.html")} {...extProps(s.btnHref)}><span data-edit-text="ui.serviceBtn">{c.ui.serviceBtn}</span></Link><SetLinkBtn path={`services.${si}`} hrefKey="btnHref" nameKey="name" def="contact.html" />
           <button type="button" className="visual-del-btn" data-del={`services.${si}`}>刪除這個服務</button>
         </div></section>
       ))}
@@ -265,7 +265,7 @@ export function PartnersPage({ bare = false }: { bare?: boolean } = {}) {
         <p data-edit-text="pages.partners.text" style={{ lineHeight: 1.9, color: "#445" }}>{p.text}</p>
         <div className="news-grid" style={{ marginTop: 22 }}>
           {(p.logos || []).map((l: any, i: number) => (
-            <div className="cert" key={i}><div className="doc" data-edit-img={`pages.partners.logos.${i}.img`}>{l.img ? <img src={imgSrc(l.img)} alt={l.name} /> : <b>{l.name}</b>}</div><h3 data-edit-text={`pages.partners.logos.${i}.name`}>{l.name}</h3><button type="button" className="visual-del-btn" data-del={`pages.partners.logos.${i}`}>刪除這個標誌</button></div>))}
+            <div className="cert" key={i}>{l.href ? <Link href={routeHref(l.href)} {...extProps(l.href)}><div className="doc" data-edit-img={`pages.partners.logos.${i}.img`}>{l.img ? <img src={imgSrc(l.img)} alt={l.name} /> : <b>{l.name}</b>}</div></Link> : <div className="doc" data-edit-img={`pages.partners.logos.${i}.img`}>{l.img ? <img src={imgSrc(l.img)} alt={l.name} /> : <b>{l.name}</b>}</div>}<h3 data-edit-text={`pages.partners.logos.${i}.name`}>{l.name}</h3><SetLinkBtn path={`pages.partners.logos.${i}`} label="設定這個標誌連到哪（沒設定就不能點）" /><button type="button" className="visual-del-btn" data-del={`pages.partners.logos.${i}`}>刪除這個標誌</button></div>))}
         </div>
         <button type="button" className="visual-add-btn" data-add="partner-logo">＋ 新增客戶標誌（照片＋名稱）</button>
       </div></section>
@@ -301,7 +301,8 @@ export function NewsPage({ bare = false }: { bare?: boolean } = {}) {
           <p data-edit-text="pages.news.recruit.text" style={{ color: "#445", lineHeight: 1.9 }}>{p.recruit?.text}</p>
           {(p.recruit as any)?.url
             ? <a className="btn" href={(p.recruit as any).url} target="_blank" rel="noreferrer"><span data-edit-text="pages.news.recruit.btn">{p.recruit.btn || "前往 104"}</span></a>
-            : <p className="edit-text-empty" data-edit-text="pages.news.recruit.btn">＋ 招募按鈕文字：{p.recruit?.btn}（在下方進階欄位「人才招募→連結網址」填網址後，按鈕才會出現在前台；點我改按鈕文字）</p>}
+            : <p className="edit-text-empty" data-edit-text="pages.news.recruit.btn">＋ 招募按鈕文字：{p.recruit?.btn}（按下面「設定」填連結後，按鈕才會出現在前台；點我改按鈕文字）</p>}
+          <SetLinkBtn path="pages.news.recruit" hrefKey="url" nameKey="btn" label="設定招募按鈕連到哪" />
         </div>
       </div></section>
     </Shell>
@@ -315,7 +316,7 @@ export function ContactPage({ bare = false }: { bare?: boolean } = {}) {
       <Locations />
       <section className="blk"><div className="wrap">
         <div className="serif eyebrow" data-edit-text="pages.contact.formEn">{p.formEn}</div><h2 className="sec" data-edit-text="pages.contact.formTitle">{p.formTitle}</h2>
-        <p style={{ color: "#445" }}><span data-edit-text="pages.contact.formLead1">{p.formLead1}</span><span data-edit-text="company.phone">{c.company.phone}</span><span data-edit-text="pages.contact.formLead2">{p.formLead2}</span><span data-edit-text="company.email">{c.company.email}</span><span data-edit-text="pages.contact.formLead3">{p.formLead3}</span></p>
+        <p style={{ color: "#445" }}><span data-edit-text="pages.contact.formLead1">{p.formLead1}</span><a href={telHref(c.company.phone)}><span data-edit-text="company.phone">{c.company.phone}</span></a><span data-edit-text="pages.contact.formLead2">{p.formLead2}</span><a href={`mailto:${c.company.email}`}><span data-edit-text="company.email">{c.company.email}</span></a><span data-edit-text="pages.contact.formLead3">{p.formLead3}</span></p>
         <p style={{ color: "#445" }}><span data-edit-text="company.name">{c.company.name}</span>・<span data-edit-text="company.address">{c.company.address}</span>・<span data-edit-text="company.hours">{c.company.hours}</span></p>
       </div></section>
     </Shell>
@@ -347,6 +348,8 @@ export function CustomPageView({ pi, bare = false }: { pi: number; bare?: boolea
             <h2 className="sec" data-edit-text={`customPages.${pi}.sections.${i}.title`}>{s.title}</h2>
             {s.img ? <img data-edit-img={`customPages.${pi}.sections.${i}.img`} src={imgSrc(s.img)} alt={s.title} style={{ maxWidth: 720, width: "100%", margin: "12px 0" }} /> : <EmptyImg path={`customPages.${pi}.sections.${i}.img`} />}
             <p data-edit-text={`customPages.${pi}.sections.${i}.text`} style={{ lineHeight: 1.9, color: "#445" }}>{s.text}</p>
+            {s.href ? <p><Link className="btn" href={routeHref(s.href)} {...extProps(s.href)}><span data-edit-text={`customPages.${pi}.sections.${i}.btn`}>{s.btn || "了解更多"}</span></Link></p> : null}
+            <SetLinkBtn path={`customPages.${pi}.sections.${i}`} nameKey="btn" label="設定這段的按鈕連到哪（沒設定就不顯示按鈕）" />
             <button type="button" className="visual-del-btn" data-del={`customPages.${pi}.sections.${i}`}>刪除這個段落</button>
           </div>))}
         <button type="button" className="visual-add-btn big" data-add-custom-section={pi}>＋ 新增段落（標題＋照片＋說明）</button>
