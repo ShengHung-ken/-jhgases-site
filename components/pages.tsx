@@ -8,7 +8,8 @@ import { Header, Footer, Banner, Locations, ContactForm, imgSrc } from "./chrome
 const rich = (t: string) => ({ __html: (t || "").replace(/\n/g, "<br>") });
 
 export function HomePage({ bare = false }: { bare?: boolean } = {}) {
-  const { c } = useContent();
+  const { c, lang } = useContent();
+  const heroT = (lang !== "zh-tw" && c.heroI18n?.[lang]) || {};
   const [cert, setCert] = useState(0);
   const certs = c.certificates.items || [];
   return (
@@ -18,17 +19,17 @@ export function HomePage({ bare = false }: { bare?: boolean } = {}) {
         <section className="hero" data-edit-img="heroImg" style={{ backgroundImage: `linear-gradient(rgba(4,42,56,.55),rgba(4,42,56,.35)),url(${imgSrc(c.heroImg)})` }}>
           <button className="hero-arrow l" aria-label="上一張主視覺">‹</button>
           <div className="wrap"><div className="hero-copy">
-            <p className="hero-kicker" data-edit-text="hero.kicker">{c.hero.kicker}</p>
-            <h1 data-edit-text="hero.title">{c.hero.title}</h1>
+            <p className="hero-kicker" data-edit-text="hero.kicker">{heroT.kicker || c.hero.kicker}</p>
+            <h1 data-edit-text="hero.title">{heroT.title || c.hero.title}</h1>
             <p className="en"><span data-edit-text="hero.en1">{c.hero.en1}</span><br /><span data-edit-text="hero.en2">{c.hero.en2}</span></p>
             <p className="sub" data-edit-text="hero.sub">{c.hero.sub}</p>
           </div></div>
           <button className="hero-arrow r" aria-label="下一張主視覺">›</button>
         </section>
-        <section className="svcbar"><div className="wrap">
+        <section className="svcbar" data-edit-img="home.svcbar.bgImg" style={c.home.svcbar.bgImg ? { backgroundImage: `linear-gradient(rgba(10,12,16,.78),rgba(10,12,16,.78)),url(${imgSrc(c.home.svcbar.bgImg)})`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}><div className="wrap">
           <div className="lead"><div className="serif" data-edit-text="home.svcbar.en">{c.home.svcbar.en}</div><h2 data-edit-text="home.svcbar.title">{c.home.svcbar.title}</h2></div>
           <div className="cols">{c.home.svcbar.items.map((i: any, k: number) => (
-            <div className="col" key={k}><span className="ic">{i.icon}</span><span data-edit-text={`home.svcbar.items.${k}.text`}>{i.text}</span></div>))}</div>
+            <div className="col" key={k}><span className="ic" data-edit-img={`home.svcbar.items.${k}.iconImg`}>{i.iconImg ? <img className="icon-img" src={imgSrc(i.iconImg)} alt="" /> : i.icon}</span><span data-edit-text={`home.svcbar.items.${k}.text`}>{i.text}</span></div>))}</div>
         </div></section>
         <section className="blk prod-sec"><div className="wrap center">
           <div className="serif eyebrow" data-edit-text="home.prodSec.en">{c.home.prodSec.en}</div><h2 className="sec" data-edit-text="home.prodSec.title">{c.home.prodSec.title}</h2>
@@ -57,7 +58,7 @@ export function HomePage({ bare = false }: { bare?: boolean } = {}) {
         <section className="blk"><div className="wrap">
           <div className="serif eyebrow" data-edit-text="home.svcSec.en">{c.home.svcSec.en}</div><h2 className="sec" data-edit-text="home.svcSec.title">{c.home.svcSec.title}</h2>
           <div className="svc-grid">{c.services.map((s: any, si: number) => (
-            <div className="svc-item" key={s.id}><div className="ic">{s.icon}</div>
+            <div className="svc-item" key={s.id}><div className="ic" data-edit-img={`services.${si}.iconImg`}>{s.iconImg ? <img className="icon-img" src={imgSrc(s.iconImg)} alt="" /> : s.icon}</div>
               <div><h3 data-edit-text={`services.${si}.name`}>{s.name}</h3><p data-edit-text={`services.${si}.desc`}>{s.desc}</p>
                 <Link className="arrowline" href={`/services/#${s.id}`} aria-label={`${s.name} 詳細`} /></div>
             </div>))}</div>
@@ -80,7 +81,7 @@ export function HomePage({ bare = false }: { bare?: boolean } = {}) {
             <button className="iso-arr" aria-label="下一張證書" onClick={() => setCert(Math.min(Math.max(0, certs.length - 2), cert + 1))}>›</button>
           </div>
         </div></section>
-        <section className="cta"><div className="wrap">
+        <section className="cta" data-edit-img="home.cta.bgImg" style={c.home.cta.bgImg ? { backgroundImage: `linear-gradient(rgba(10,12,16,.78),rgba(10,12,16,.78)),url(${imgSrc(c.home.cta.bgImg)})`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}><div className="wrap">
           <div><div className="serif" data-edit-text="home.cta.en">{c.home.cta.en}</div>
             <h2><span data-edit-text="home.cta.title1">{c.home.cta.title1}</span><br /><span data-edit-text="home.cta.title2">{c.home.cta.title2}</span></h2></div>
           <Link className="btn" href="/contact/">{c.home.cta.btn}</Link>
@@ -212,7 +213,7 @@ export function ServicesPage({ bare = false }: { bare?: boolean } = {}) {
     <Shell en={p.bannerEn} title={p.bannerTitle} img={p.bannerImg} pageKey="services" bare={bare}>
       {c.services.map((s: any, si: number) => (
         <section className="blk" id={s.id} key={s.id}><div className="wrap">
-          <div className="serif eyebrow" data-edit-text="pages.services.en">{p.en}</div><h2 className="sec">{s.icon} <span data-edit-text={`services.${si}.name`}>{s.name}</span></h2>
+          <div className="serif eyebrow" data-edit-text="pages.services.en">{p.en}</div><h2 className="sec"><span data-edit-img={`services.${si}.iconImg`}>{s.iconImg ? <img className="icon-img inline" src={imgSrc(s.iconImg)} alt="" /> : s.icon}</span> <span data-edit-text={`services.${si}.name`}>{s.name}</span></h2>
           {s.img ? <img data-edit-img={`services.${si}.img`} src={imgSrc(s.img)} alt={s.name} style={{ maxWidth: 720, width: "100%", margin: "16px 0" }} /> : <EmptyImg path={`services.${si}.img`} />}
           <p data-edit-text={`services.${si}.desc`} style={{ lineHeight: 1.9, color: "#445" }}>{s.desc}</p>
           <Link className="btn" href="/contact/">{c.ui.serviceBtn}</Link>

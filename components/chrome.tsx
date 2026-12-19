@@ -21,7 +21,10 @@ export function routeHref(href: string): string {
 }
 
 export function Header({ home = false }: { home?: boolean }) {
-  const { c } = useContent();
+  const { c, lang, setLang } = useContent();
+  const [langOpen, setLangOpen] = useState(false);
+  const langs = (c.ui.languages || []).filter((l: any) => l.enabled !== false && String(l.label || "").trim());
+  const curLang = langs.find((l: any) => l.code === lang) || langs[0];
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState(false);
@@ -41,8 +44,8 @@ export function Header({ home = false }: { home?: boolean }) {
           <span><b>📞</b><span data-edit-text="company.phone">{c.company.phone}</span></span>
           <span className="mail"><b>✉</b><span data-edit-text="company.email">{c.company.email}</span></span>
         </div>
-        <div className="lang"><span>繁體中文</span> ▾
-          <div className="lang-menu"><a href="#">繁體中文</a><a href="#">简体中文</a><a href="#">English</a></div>
+        <div className={`lang${langOpen ? " open" : ""}`} onClick={() => setLangOpen(!langOpen)}><span>{curLang?.label || "繁體中文"}</span> ▾
+          <div className="lang-menu">{langs.map((l: any) => <a key={l.code} href="#" onClick={(e) => { e.preventDefault(); setLang(l.code); setLangOpen(false); }}>{l.label}</a>)}</div>
         </div>
       </div></div>
       <header className={`main${home ? "" : " solid"}${scrolled ? " scrolled" : ""}`}>
@@ -177,7 +180,7 @@ export function Footer() {
   const { c } = useContent();
   return (
     <>
-      <footer id="contact-form"><div className="cols">
+      <footer id="contact-form" data-edit-img="ui.footerBgImg" style={c.ui.footerBgImg ? { backgroundImage: `linear-gradient(rgba(10,14,18,.86),rgba(10,14,18,.86)),url(${imgSrc(c.ui.footerBgImg)})`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}><div className="cols">
         <div><div className="logo" data-edit-img="ui.logoImg">{c.ui.logoImg ? <img className="logo-img" src={imgSrc(c.ui.logoImg)} alt={c.ui.logo} /> : c.ui.logo}</div><hr />
           <div className="info"><b data-edit-text="company.name">{c.company.name}</b><br />
             {c.ui.footerPhoneLabel}<span data-edit-text="company.phone">{c.company.phone}</span><br />

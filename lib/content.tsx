@@ -5,7 +5,7 @@ import { getSupabaseClient } from "./supabase";
 
 export type Content = typeof defaults & Record<string, any>;
 export const DEFAULT_CONTENT = defaults as Content;
-const Ctx = createContext<{ c: Content; source: string }>({ c: DEFAULT_CONTENT, source: "default" });
+const Ctx = createContext<{ c: Content; source: string; lang: string; setLang: (l: string) => void }>({ c: DEFAULT_CONTENT, source: "default", lang: "zh-tw", setLang: () => {} });
 export const useContent = () => useContext(Ctx);
 
 function deepMerge(base: any, over: any): any {
@@ -21,6 +21,9 @@ export { deepMerge };
 
 export function ContentProvider({ children, override }: { children: ReactNode; override?: Content }) {
   const [state, setState] = useState<{ c: Content; source: string }>({ c: DEFAULT_CONTENT, source: "default" });
+  const [lang, setLangState] = useState("zh-tw");
+  useEffect(() => { try { const l = localStorage.getItem("jhs_lang"); if (l) setLangState(l); } catch {} }, []);
+  const setLang = (l: string) => { setLangState(l); try { localStorage.setItem("jhs_lang", l); } catch {} };
   useEffect(() => {
     if (override) return;
     (async () => {
@@ -40,5 +43,5 @@ export function ContentProvider({ children, override }: { children: ReactNode; o
     })();
   }, [override]);
   // 後台視覺編輯：override 為正在編輯的 content，改了即時反映，不另外抓雲端
-  return <Ctx.Provider value={override ? { c: override, source: "admin-edit" } : state}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={override ? { c: override, source: "admin-edit", lang, setLang } : { ...state, lang, setLang }}>{children}</Ctx.Provider>;
 }

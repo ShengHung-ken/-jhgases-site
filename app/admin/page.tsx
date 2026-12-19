@@ -27,13 +27,13 @@ const LABELS: Record<string, string> = {
   addr: "地址", phone: "電話", email: "信箱", fax: "傳真", hours: "營業時間", copyright: "版權文字",
   kicker: "小標", en1: "英文第一行", en2: "英文第二行", heroImg: "首頁大圖", intro: "介紹",
   sections: "段落", items: "項目", words: "文字", note: "備註標籤", placeholder: "佔位文字",
-  bannerEn: "橫幅英文", bannerTitle: "橫幅標題", bannerImg: "橫幅背景圖", mapImg: "地圖圖片", logoImg: "Logo 圖片（清空還原文字字標）", logo: "Logo 文字", logoSub: "Logo 小字", timeline: "沿革", year: "年份", logos: "標誌",
-  type: "類型", warn: "警示文字", tag: "標籤", menu: "選單項目", customPages: "自訂頁面", categories: "產品分類", products: "產品列表", services: "服務列表", news: "消息列表", locations: "據點列表", company: "公司資訊", hero: "首頁大圖文字", home: "首頁各區塊", certificates: "ISO 證書", pages: "頁面", about: "關於京和頁", partners: "合作實績頁", contact: "聯絡我們頁", n2oPage: "產品詳細頁", ui: "介面文字", seo: "搜尋顯示", heroI18n: "三語標題",
+  bannerEn: "橫幅英文", bannerTitle: "橫幅標題", bannerImg: "橫幅背景圖", mapImg: "地圖圖片", logoImg: "Logo 圖片（清空還原文字字標）", bgImg: "區塊底圖（清空還原黑底）", iconImg: "小圖示圖片（清空還原原本圖示）", footerBgImg: "頁尾底圖（清空還原預設）", svcbar: "黑底服務列", cta: "聯絡我們橫幅", logo: "Logo 文字", logoSub: "Logo 小字", timeline: "沿革", year: "年份", logos: "標誌",
+  type: "類型", warn: "警示文字", tag: "標籤", menu: "選單項目", customPages: "自訂頁面", categories: "產品分類", products: "產品列表", services: "服務列表", news: "消息列表", locations: "據點列表", company: "公司資訊", hero: "首頁大圖文字", home: "首頁各區塊", certificates: "ISO 證書", pages: "頁面", about: "關於京和頁", partners: "合作實績頁", contact: "聯絡我們頁", n2oPage: "產品詳細頁", ui: "介面文字", seo: "搜尋顯示", heroI18n: "三語標題", languages: "語系清單",
 };
 const label = (k: string) => LABELS[k] || k;
 // 代號等技術欄位是程式內部對應用的，不顯示給管理者，避免誤改（資料仍保留）
 const HIDDEN_KEYS = new Set(["id", "key", "cat", "type", "formNote", "formMode", "formEmail", "formLink", "formNotifyEmail", "note", "timelineNote", "placeholder", "tag"]);
-const isImg = (k: string, v: any) => k === "img" || k === "heroImg" || k === "bannerImg" || k === "mapImg" || k === "logoImg" || (typeof v === "string" && v.startsWith("/img/"));
+const isImg = (k: string, v: any) => k === "img" || k === "heroImg" || k === "bannerImg" || k === "mapImg" || k === "logoImg" || k === "bgImg" || k === "iconImg" || k === "footerBgImg" || (typeof v === "string" && v.startsWith("/img/"));
 
 function getPath(o: any, path: string) { return path.split(".").reduce((a, k) => a?.[k], o); }
 function setPath(o: any, path: string, v: any) {
@@ -219,6 +219,20 @@ export default function AdminPage() {
                     <div className="visual-edit-inner"><ContentProvider override={content}>{VISUAL[group]}</ContentProvider></div>
                   </div>
                   <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f && imgPathRef.current) upload(f, imgPathRef.current); e.target.value = ""; }} />
+                </div>
+              )}
+              {group === "menu" && (
+                <div className="group-box">
+                  <h3>🌐 語系（右上角繁體中文切換）</h3>
+                  <p className="notice">新增語系後，會先出現在網站右上角的切換選單裡；各頁全文翻譯之後逐頁補，沒翻譯的地方先顯示繁體中文，不會空白。改完按最下面「儲存」。</p>
+                  {(content.ui?.languages || []).map((l: any, i: number) => (
+                    <div className="lang-row" key={i}>
+                      <input type="text" value={l.label || ""} placeholder="語系名稱，如 日本語" onChange={(e) => update(`ui.languages.${i}.label`, e.target.value)} />
+                      <input type="text" value={l.code || ""} placeholder="代號，如 ja" style={{ width: 110 }} onChange={(e) => update(`ui.languages.${i}.code`, e.target.value.trim())} />
+                      <label><input type="checkbox" checked={l.enabled !== false} onChange={(e) => update(`ui.languages.${i}.enabled`, e.target.checked)} /> 顯示在網站上</label>
+                      <button type="button" onClick={() => { if (confirm(`刪除語系「${l.label}」？網站右上角就不再出現這個選項。`)) update("ui.languages", (content.ui.languages || []).filter((_: any, k: number) => k !== i)); }}>刪除這個語系</button>
+                    </div>))}
+                  <button type="button" className="lang-add-btn" onClick={() => update("ui.languages", [...(content.ui?.languages || []), { code: `lang-${Date.now().toString(36)}`, label: "新語系", enabled: true }])}>＋ 新增語系</button>
                 </div>
               )}
               {group === "contact" && (

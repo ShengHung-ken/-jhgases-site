@@ -450,7 +450,7 @@ details.fold>.field:last-child,details.fold>.group-box:last-child{margin-bottom:
 .edit-img-empty,.edit-text-empty,.visual-add-btn{display:none}
 .visual-box{padding:14px}
 .visual-edit{border:2px solid var(--cyan);overflow-x:auto;overflow-y:hidden;background:#fff}
-.visual-edit-inner{min-width:1140px}
+.visual-edit-inner{min-width:1580px}
 .visual-edit nav.menu a,.visual-edit .logo,.visual-edit .topbar{white-space:nowrap}
 .form-mode-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 16px}
 @media(max-width:760px){.form-mode-grid{grid-template-columns:1fr}}
@@ -482,7 +482,9 @@ details.fold>.field:last-child,details.fold>.group-box:last-child{margin-bottom:
 /* 前台：沒有下拉項目的分類不要出現空白下拉條（裡面只有後台新增按鈕） */
 .drop:has(> .visual-add-btn:only-child){display:none!important}
 /* 後台視覺區：下拉平鋪展開，不用 hover 浮層、不遮擋下方內容 */
-.visual-edit header.main .bar{height:auto;align-items:flex-start;padding-top:16px;padding-bottom:16px}
+.visual-edit header.main .bar{height:auto;align-items:flex-start;max-width:none;padding:16px 36px;gap:64px;justify-content:flex-start}
+.visual-edit header.main .logo{flex:none;margin-right:8px}
+.visual-edit nav.menu{margin-left:auto}
 .visual-edit nav.menu{align-items:flex-start}
 .visual-edit nav.menu .item{padding:10px 0}
 .visual-edit .drop{display:block!important;position:static;width:auto;background:#f2f8fa;border:1px solid #dde6ea;padding:6px;margin-top:8px}
@@ -499,3 +501,12 @@ footer .logo-img{max-height:56px}
 .visual-edit .logo{cursor:pointer}
 
 .visual-edit .drop:has(> .visual-add-btn:only-child){display:block!important}
+
+.icon-img{width:40px;height:40px;object-fit:contain;display:block;margin:0 auto}
+.svc-item .ic .icon-img{width:30px;height:30px}
+.icon-img.inline{display:inline-block;width:34px;height:34px;vertical-align:-6px;margin:0}
+
+.lang-row{display:flex;gap:10px;align-items:center;margin:10px 0;flex-wrap:wrap}
+.lang-row input[type=text]{padding:10px;border:1px solid #ccd6da;font-size:16px}
+
+.lang-add-btn{display:block;width:100%;margin:14px 0;padding:14px;background:#fff8d6;border:2px dashed var(--mustard);color:var(--ink);font-size:17px;font-weight:900;cursor:pointer}
