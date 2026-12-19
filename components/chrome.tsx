@@ -40,9 +40,9 @@ export function Header({ home = false }: { home?: boolean }) {
     <>
       <div className="topbar"><div className="wrap">
         <div className="info">
-          <span className="addr"><b>📍</b><span data-edit-text="company.address">{c.company.address}</span></span>
-          <span><b>📞</b><span data-edit-text="company.phone">{c.company.phone}</span></span>
-          <span className="mail"><b>✉</b><span data-edit-text="company.email">{c.company.email}</span></span>
+          <span className="addr"><b data-edit-text="ui.topAddrIcon">{c.ui.topAddrIcon}</b><span data-edit-text="company.address">{c.company.address}</span></span>
+          <span><b data-edit-text="ui.topPhoneIcon">{c.ui.topPhoneIcon}</b><span data-edit-text="company.phone">{c.company.phone}</span></span>
+          <span className="mail"><b data-edit-text="ui.topMailIcon">{c.ui.topMailIcon}</b><span data-edit-text="company.email">{c.company.email}</span></span>
         </div>
         <div className={`lang${langOpen ? " open" : ""}`} onClick={() => setLangOpen(!langOpen)}><span>{curLang?.label || "繁體中文"}</span> ▾
           <div className="lang-menu">{langs.map((l: any) => <a key={l.code} href="#" onClick={(e) => { e.preventDefault(); setLang(l.code); setLangOpen(false); }}>{l.label}</a>)}</div>
@@ -65,11 +65,11 @@ export function Header({ home = false }: { home?: boolean }) {
               );
             })}
             <div className="hicons">
-              <button aria-label="搜尋" onClick={() => setSearch(!search)}>🔍</button>
-              <button aria-label="詢價清單" onClick={() => alert(`詢價清單目前 ${badge} 項，請用頁尾表單送出詢價。`)}>🧾<span className="badge">{badge}</span></button>
+              <button aria-label="搜尋" onClick={() => setSearch(!search)}><span data-edit-text="ui.searchIcon">{c.ui.searchIcon}</span></button>
+              <button aria-label="詢價清單" onClick={() => alert(`詢價清單目前 ${badge} 項，請用頁尾表單送出詢價。`)}><span data-edit-text="ui.inquiryIcon">{c.ui.inquiryIcon}</span><span className="badge">{badge}</span></button>
             </div>
           </nav>
-          <button className="burger" aria-label="開啟選單" onClick={() => setOpen(!open)}>☰</button>
+          <button className="burger" aria-label="開啟選單" onClick={() => setOpen(!open)}><span data-edit-text="ui.burgerIcon">{c.ui.burgerIcon}</span></button>
         </div>
       </header>
       {search && (
@@ -77,7 +77,7 @@ export function Header({ home = false }: { home?: boolean }) {
           <button className="x" aria-label="關閉搜尋" onClick={() => setSearch(false)}>×</button>
           <form onSubmit={(e) => { e.preventDefault(); const q = (e.target as any).q.value; window.location.href = `/products/?q=${encodeURIComponent(q)}`; }}>
             <input type="search" name="q" placeholder={c.ui.searchPlaceholder} aria-label="搜尋" />
-            <button className="go" aria-label="送出搜尋">🔍</button>
+            <button className="go" aria-label="送出搜尋"><span data-edit-text="ui.searchIcon">{c.ui.searchIcon}</span></button>
           </form>
         </div>
       )}
@@ -91,7 +91,7 @@ export function Header({ home = false }: { home?: boolean }) {
               ))}
             </span>
           ))}
-          <Link href="/admin/">網站管理</Link>
+          <Link href="/admin/"><span data-edit-text="ui.adminLinkText">{c.ui.adminLinkText}</span></Link>
         </nav>
       )}
     </>
@@ -162,12 +162,12 @@ export function Locations() {
   const [open, setOpen] = useState(0);
   return (
     <section className="map-sec" data-edit-img="mapImg" aria-label="公司據點地圖" style={c.mapImg ? { backgroundImage: `url(${imgSrc(c.mapImg)})`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}>
-      <div className="map-pin">📍</div>
+      <div className="map-pin" data-edit-text="ui.mapPinIcon">{c.ui.mapPinIcon}</div>
       <div className="loc-panel">
         {(c.locations || []).map((l: any, i: number) => (
           <div className={`row${open === i ? " open" : ""}`} key={i}>
-            <button onClick={() => setOpen(open === i ? -1 : i)}>📍 <span data-edit-text={`locations.${i}.name`}>{l.name}</span><span>▾</span></button>
-            {open === i && <div className="body"><span data-edit-text={`locations.${i}.address`}>{l.address || l.addr}</span>{l.phone ? <><br /><span data-edit-text={`locations.${i}.phone`}>{l.phone}</span></> : null}{l.email ? <><br /><span data-edit-text={`locations.${i}.email`}>{l.email}</span></> : null}</div>}
+            <button onClick={() => setOpen(open === i ? -1 : i)}><span data-edit-text="ui.mapPinIcon">{c.ui.mapPinIcon}</span> <span data-edit-text={`locations.${i}.name`}>{l.name}</span><span>▾</span></button>
+            {open === i && <div className="body"><span data-edit-text={`locations.${i}.address`}>{l.address || l.addr}</span>{l.phone ? <><br /><span data-edit-text={`locations.${i}.phone`}>{l.phone}</span></> : <span className="edit-text-empty" data-edit-text={`locations.${i}.phone`}>＋ 點我加電話</span>}{l.email ? <><br /><span data-edit-text={`locations.${i}.email`}>{l.email}</span></> : <span className="edit-text-empty" data-edit-text={`locations.${i}.email`}>＋ 點我加信箱</span>}</div>}
           </div>
         ))}
         <button type="button" className="visual-add-btn" data-add="location">＋ 新增據點</button>
@@ -183,21 +183,21 @@ export function Footer() {
       <footer id="contact-form" data-edit-img="ui.footerBgImg" style={c.ui.footerBgImg ? { backgroundImage: `linear-gradient(rgba(10,14,18,.86),rgba(10,14,18,.86)),url(${imgSrc(c.ui.footerBgImg)})`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}><div className="cols">
         <div><div className="logo" data-edit-img="ui.logoImg">{c.ui.logoImg ? <img className="logo-img" src={imgSrc(c.ui.logoImg)} alt={c.ui.logo} /> : c.ui.logo}</div><hr />
           <div className="info"><b data-edit-text="company.name">{c.company.name}</b><br />
-            {c.ui.footerPhoneLabel}<span data-edit-text="company.phone">{c.company.phone}</span><br />
-            {c.ui.footerFaxLabel}<span data-edit-text="company.fax">{c.company.fax}</span><br />
-            {c.ui.footerEmailLabel}<span data-edit-text="company.email">{c.company.email}</span><br />
-            {c.ui.footerHoursLabel}<span data-edit-text="company.hours">{c.company.hours}</span><br />
-            {c.ui.footerAddressLabel}<span data-edit-text="company.address">{c.company.address}</span>
+            <span data-edit-text="ui.footerPhoneLabel">{c.ui.footerPhoneLabel}</span><span data-edit-text="company.phone">{c.company.phone}</span><br />
+            <span data-edit-text="ui.footerFaxLabel">{c.ui.footerFaxLabel}</span><span data-edit-text="company.fax">{c.company.fax}</span><br />
+            <span data-edit-text="ui.footerEmailLabel">{c.ui.footerEmailLabel}</span><span data-edit-text="company.email">{c.company.email}</span><br />
+            <span data-edit-text="ui.footerHoursLabel">{c.ui.footerHoursLabel}</span><span data-edit-text="company.hours">{c.company.hours}</span><br />
+            <span data-edit-text="ui.footerAddressLabel">{c.ui.footerAddressLabel}</span><span data-edit-text="company.address">{c.company.address}</span>
           </div></div>
         <div><ContactForm /></div>
       </div></footer>
-      <div className="copy"><span data-edit-text="company.copyright">{c.company.copyright}</span>　<Link href="/admin/" style={{ color: "inherit" }}>網站管理</Link></div>
-      <button className="scrolltop" aria-label="回到頂部" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>{c.ui.scrollTop}</button>
+      <div className="copy"><span data-edit-text="company.copyright">{c.company.copyright}</span>　<Link href="/admin/" style={{ color: "inherit" }}><span data-edit-text="ui.adminLinkText">{c.ui.adminLinkText}</span></Link></div>
+      <button className="scrolltop" aria-label="回到頂部" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}><span data-edit-text="ui.scrollTop">{c.ui.scrollTop}</span></button>
     </>
   );
 }
 
-export function Banner({ en, title, crumb, img, imgPath, enPath, titlePath }: { en: string; title: string; crumb?: string; img?: string; imgPath?: string; enPath?: string; titlePath?: string }) {
+export function Banner({ en, title, crumb, img, imgPath, enPath, titlePath }: { en: string; title: string; crumb?: any; img?: string; imgPath?: string; enPath?: string; titlePath?: string }) {
   return (
     <section className="banner" data-edit-img={imgPath} style={img ? { backgroundImage: `linear-gradient(rgba(4,42,56,.55),rgba(4,42,56,.55)),url(${imgSrc(img)})`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}><div className="wrap">
       <div className="serif eyebrow" data-edit-text={enPath}>{en}</div><h1 data-edit-text={titlePath}>{title}</h1>

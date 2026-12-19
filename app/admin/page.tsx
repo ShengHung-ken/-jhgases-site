@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ContentProvider, DEFAULT_CONTENT, deepMerge } from "@/lib/content";
-import { HomePage, AboutPage, ProductsPage, ServicesPage, PartnersPage, NewsPage, ContactPage } from "@/components/pages";
+import { HomePage, AboutPage, ProductsPage, ProductDetail, ServicesPage, PartnersPage, NewsPage, ContactPage, CustomPageView } from "@/components/pages";
 import { Header, Footer, Locations } from "@/components/chrome";
 import { getSupabaseClient, imgSrc } from "@/lib/supabase";
 
@@ -23,16 +23,29 @@ const GROUPS: { id: string; name: string; desc: string; paths: string[] }[] = [
 const LABELS: Record<string, string> = {
   name: "名稱", title: "標題", text: "文字", desc: "說明", img: "圖片", href: "連結", on: "顯示",
   children: "下拉項目", en: "英文小標", sub: "副標", icon: "圖示", id: "代號（英文，勿隨意改）",
-  cat: "分類代號", specs: "規格表", a: "欄位一", b: "欄位二", c: "欄位三", date: "日期", body: "內文",
+  cat: "所屬分類", specs: "規格表", a: "欄位一", b: "欄位二", c: "欄位三", date: "日期", body: "內文",
   addr: "地址", phone: "電話", email: "信箱", fax: "傳真", hours: "營業時間", copyright: "版權文字",
   kicker: "小標", en1: "英文第一行", en2: "英文第二行", heroImg: "首頁大圖", intro: "介紹",
   sections: "段落", items: "項目", words: "文字", note: "備註標籤", placeholder: "佔位文字",
-  bannerEn: "橫幅英文", bannerTitle: "橫幅標題", bannerImg: "橫幅背景圖", mapImg: "地圖圖片", logoImg: "Logo 圖片（清空還原文字字標）", bgImg: "區塊底圖（清空還原黑底）", iconImg: "小圖示圖片（清空還原原本圖示）", footerBgImg: "頁尾底圖（清空還原預設）", svcbar: "黑底服務列", cta: "聯絡我們橫幅", logo: "Logo 文字", logoSub: "Logo 小字", timeline: "沿革", year: "年份", logos: "標誌",
-  type: "類型", warn: "警示文字", tag: "標籤", menu: "選單項目", customPages: "自訂頁面", categories: "產品分類", products: "產品列表", services: "服務列表", news: "消息列表", locations: "據點列表", company: "公司資訊", hero: "首頁大圖文字", home: "首頁各區塊", certificates: "ISO 證書", pages: "頁面", about: "關於京和頁", partners: "合作實績頁", contact: "聯絡我們頁", n2oPage: "產品詳細頁", ui: "介面文字", seo: "搜尋顯示", heroI18n: "三語標題", languages: "語系清單",
+  bannerEn: "橫幅英文", bannerTitle: "橫幅標題", bannerImg: "橫幅背景圖（清空還原預設圖）", mapImg: "地圖圖片（清空還原預設圖）", logoImg: "Logo 圖片（清空還原文字字標）", bgImg: "區塊底圖（清空還原黑底）", iconImg: "小圖示圖片（清空還原原本圖示）", footerBgImg: "頁尾底圖（清空還原預設）", svcbar: "黑底服務列", cta: "聯絡我們橫幅", logo: "Logo 文字", logoSub: "Logo 小字", timeline: "沿革", year: "年份", logos: "標誌",
+  type: "類型", warn: "警示文字", tag: "標籤", menu: "選單項目", customPages: "自訂頁面", categories: "產品分類", products: "產品列表", services: "服務列表", news: "消息列表", locations: "據點列表", company: "公司資訊", hero: "首頁大圖文字", home: "首頁各區塊", certificates: "ISO 證書", pages: "頁面", about: "關於京和頁", partners: "合作實績頁", contact: "聯絡我們頁", n2oPage: "產品詳細頁", ui: "介面文字", seo: "搜尋顯示", heroI18n: "三語標題", languages: "語系清單", url: "連結網址", noteLink: "備註連結文字", noteEnd: "備註結尾", backBtn: "回產品資訊按鈕",
+  adminLinkText: "網站管理連結文字", addInquiryBtn: "加入詢價按鈕", backHomeText: "回首頁文字", readMore: "Read More 文字",
+  topAddrIcon: "上方地址小圖示", topPhoneIcon: "上方電話小圖示", topMailIcon: "上方信箱小圖示", searchIcon: "搜尋小圖示",
+  inquiryIcon: "詢價清單小圖示", burgerIcon: "手機選單小圖示", mapPinIcon: "地圖圖釘小圖示", certIcon: "證書獎牌小圖示",
+  heroPrev: "大圖左箭頭", heroNext: "大圖右箭頭", isoPrev: "證書左箭頭", isoNext: "證書右箭頭",
+  searchPlaceholder: "搜尋框提示文字", scrollTop: "回頂部文字", crumbHome: "麵包屑首頁文字", crumbMid: "麵包屑中段文字",
+  serviceBtn: "服務按鈕文字", inquiryBtn: "產品詢價按鈕", contactBtn: "產品聯絡按鈕", specHeads: "規格表表頭",
+  filterAll: "全部篩選按鈕", filterCompany: "公司消息篩選按鈕", filterIndustry: "產業消息篩選按鈕", recruit: "人才招募",
+  footerPhoneLabel: "頁尾電話標籤", footerFaxLabel: "頁尾傳真標籤", footerEmailLabel: "頁尾信箱標籤",
+  footerHoursLabel: "頁尾營業時間標籤", footerAddressLabel: "頁尾地址標籤", btn: "按鈕文字",
+  notFoundTitle: "找不到頁面標題", notFoundText: "找不到頁面文字", formNameLabel: "表單姓名標籤",
+  formEmailLabel: "表單信箱標籤", formMessageLabel: "表單訊息標籤", formBtn: "表單送出按鈕",
 };
 const label = (k: string) => LABELS[k] || k;
 // 代號等技術欄位是程式內部對應用的，不顯示給管理者，避免誤改（資料仍保留）
-const HIDDEN_KEYS = new Set(["id", "key", "cat", "type", "formNote", "formMode", "formEmail", "formLink", "formNotifyEmail", "note", "timelineNote", "placeholder", "tag"]);
+const HIDDEN_KEYS = new Set(["id", "key", "type", "formNote", "formMode", "formEmail", "formLink", "formNotifyEmail", "note", "timelineNote", "placeholder", "tag", "longDesc", "detail", "tags", "specNote"]);
+const HIDDEN_PATHS = [/^ui\.adminLink$/, /^pages\.about\.join\.(btn|cards)$/, /^pages\.partners\.logos\.\d+\.sub$/, /^pages\.news\.recruit\.en$/];
+const isHidden = (path: string, k: string) => HIDDEN_KEYS.has(k) || HIDDEN_PATHS.some((r) => r.test(path));
 const isImg = (k: string, v: any) => k === "img" || k === "heroImg" || k === "bannerImg" || k === "mapImg" || k === "logoImg" || k === "bgImg" || k === "iconImg" || k === "footerBgImg" || (typeof v === "string" && v.startsWith("/img/"));
 
 function getPath(o: any, path: string) { return path.split(".").reduce((a, k) => a?.[k], o); }
@@ -52,6 +65,7 @@ export default function AdminPage() {
   const [inbox, setInbox] = useState<any[]>([]);
   const [editing, setEditing] = useState<{ path: string; value: string } | null>(null);
   const [imgAction, setImgAction] = useState<string | null>(null);
+  const [detailSlug, setDetailSlug] = useState("n2o");
   const fileRef = useRef<HTMLInputElement>(null);
   const imgPathRef = useRef<string>("");
 
@@ -112,14 +126,19 @@ export default function AdminPage() {
     setContent((prev: any) => {
       const next = structuredClone(prev);
       if (kind === "category") next.categories = [...next.categories, { id: uid("cat"), name: "新產品分類", en: "New Category", sub: "分類說明，點我修改", img: "", on: true }];
-      else if (kind === "product") next.products = [...next.products, { id: uid("prod"), cat: arg, name: "新產品", desc: "產品說明，點我修改", img: "", on: true, specs: [] }];
+      else if (kind === "product") next.products = [...next.products, { id: uid("prod"), cat: arg, name: "新產品", desc: "產品說明，點我修改", img: "", on: true, warn: "", specs: [] }];
       else if (kind === "service") next.services = [...next.services, { id: uid("svc"), icon: "🛠", name: "新服務項目", desc: "服務說明，點我修改", img: "" }];
       else if (kind === "news") next.news = [{ id: Date.now(), cat: "company", title: "新消息標題", date: new Date().toISOString().slice(0, 10), img: "", body: "消息內文，點我修改" }, ...next.news];
       else if (kind === "about-section") next.pages.about.extraSections = [...(next.pages.about.extraSections || []), { en: "Section", title: "新段落標題", img: "", text: "段落說明，點我修改" }];
       else if (kind === "partner-logo") next.pages.partners.logos = [...(next.pages.partners.logos || []), { name: "新客戶", img: "" }];
       else if (kind === "location") next.locations = [...next.locations, { name: "新據點", address: "地址，點我修改", phone: "", email: "" }];
-      else if (kind === "menu-category") { const id = uid("page"); next.customPages = [...(next.customPages || []), { id, title: "新分類", en: "Page", intro: "這是新分類頁面，點文字就能改。", img: "", sections: [{ title: "段落標題", text: "段落內容，點我修改", img: "" }] }]; next.menu = [...next.menu, { id, key: id, name: "新分類", href: `page.html?id=${id}`, type: "custom", on: true, children: [] }]; }
+      else if (kind === "menu-category") { const id = uid("page"); next.customPages = [...(next.customPages || []), { id, title: "新分類", en: "Page", bannerImg: "", intro: "這是新分類頁面，點文字就能改。", img: "", sections: [{ title: "段落標題", text: "段落內容，點我修改", img: "" }] }]; next.menu = [...next.menu, { id, key: id, name: "新分類", href: `page.html?id=${id}`, type: "custom", on: true, children: [] }]; }
       else if (kind === "dropdown") { const mi = Number(arg); next.menu[mi].children = [...(next.menu[mi].children || []), { name: "新下拉項目", href: next.menu[mi].href || "index.html" }]; }
+      else if (kind === "certificate") next.certificates.items = [...(next.certificates.items || []), { name: "新證書名稱", sub: "證書說明，點我修改", img: "" }];
+      else if (kind === "timeline") next.pages.about.timeline = [...(next.pages.about.timeline || []), { year: "年份", text: "沿革說明，點我修改" }];
+      else if (kind === "svcbar-item") next.home.svcbar.items = [...next.home.svcbar.items, { icon: "🛠", text: "新小項目，點我修改", iconImg: "" }];
+      else if (kind === "safety-word") next.home.safety.words = [...next.home.safety.words, "新字"];
+      else if (kind === "spec") { const xi = Number(arg); next.products[xi].specs = [...(next.products[xi].specs || []), ["規格，點我修改", "包裝，點我修改", "備註，點我修改"]]; }
       else if (kind === "custom-section") { const pi = Number(arg); next.customPages[pi].sections = [...(next.customPages[pi].sections || []), { title: "新段落標題", img: "", text: "段落說明，點我修改" }]; }
       return next;
     });
@@ -127,10 +146,11 @@ export default function AdminPage() {
   }
   function onVisualClick(e: any) {
     const t = e.target as HTMLElement;
-    const addBtn = t.closest("[data-add],[data-add-product],[data-add-custom-section],[data-add-dropdown]") as HTMLElement | null;
+    const addBtn = t.closest("[data-add],[data-add-product],[data-add-custom-section],[data-add-dropdown],[data-add-spec]") as HTMLElement | null;
     if (addBtn) {
       e.preventDefault(); e.stopPropagation();
-      if (addBtn.dataset.addProduct) addItem("product", addBtn.dataset.addProduct);
+      if (addBtn.dataset.addSpec !== undefined) addItem("spec", addBtn.dataset.addSpec);
+      else if (addBtn.dataset.addProduct) addItem("product", addBtn.dataset.addProduct);
       else if (addBtn.dataset.addDropdown !== undefined) addItem("dropdown", addBtn.dataset.addDropdown);
       else if (addBtn.dataset.addCustomSection !== undefined) addItem("custom-section", addBtn.dataset.addCustomSection);
       else addItem(addBtn.dataset.add || "");
@@ -143,6 +163,12 @@ export default function AdminPage() {
       setEditing({ path, value: String(getPath(content, path) ?? "") });
       return;
     }
+    if (t.closest("input,textarea,select,label")) return; // 表單欄位照常點，不誤觸頁尾底圖
+    const btn0 = t.closest("button");
+    if (btn0) { // 按鈕不誤觸外層區塊換圖；只放行證書切換、據點展開、消息篩選
+      if (!btn0.closest(".iso-arr,.loc-panel,.row-btns")) { e.preventDefault(); e.stopPropagation(); }
+      return;
+    }
     const imgEl = t.closest("[data-edit-img]") as HTMLElement | null;
     if (imgEl?.dataset.editImg) {
       e.preventDefault(); e.stopPropagation();
@@ -151,14 +177,22 @@ export default function AdminPage() {
       else { imgPathRef.current = path; fileRef.current?.click(); }
       return;
     }
-    // 其餘連結一律擋下不跳頁；按鈕只放行證書切換、據點展開、消息分類篩選
+    // 其餘連結一律擋下不跳頁
     if (t.closest("a")) { e.preventDefault(); return; }
-    const btn = t.closest("button");
-    if (btn && !btn.closest(".iso-arr,.loc-panel,.row-btns")) e.preventDefault();
   }
   const VISUAL: Record<string, any> = {
-    menu: <><Header /><div className="wrap" style={{ padding: "18px 20px" }}><button type="button" className="visual-add-btn big" data-add="menu-category">＋ 新增選單分類（自動建新頁面）</button><p style={{ color: "#667" }}>選單名稱點了就能改；每個分類底下平鋪它的下拉項目，點名稱改字、按「＋ 新增下拉項目」新增。刪除／排序在下方進階完整欄位。</p></div></>,
-    home: <HomePage bare />, products: <ProductsPage bare />, services: <ServicesPage bare />,
+    menu: <><Header /><div className="wrap" style={{ padding: "18px 20px" }}><button type="button" className="visual-add-btn big" data-add="menu-category">＋ 新增選單分類（自動建新頁面）</button><p style={{ color: "#667" }}>選單名稱點了就能改；每個分類底下平鋪它的下拉項目，點名稱改字、按「＋ 新增下拉項目」新增。Logo 點了換圖片，Logo 文字在下方「Logo 文字」欄位改。刪除／排序在下方進階完整欄位。</p></div>
+      {(content?.customPages || []).map((cp: any, pi: number) => (
+        <div key={cp.id || pi}><h3 style={{ padding: "10px 20px 0" }}>自訂頁面：{cp.title}（前台同款，點照片／文字直接改）</h3><CustomPageView pi={pi} bare /></div>))}</>,
+    home: <HomePage bare />,
+    products: <><ProductsPage bare />
+      <div className="wrap" style={{ padding: "18px 20px" }}><h3>產品詳細頁（客人點產品進去看到的頁面）</h3>
+        <label>選產品：<select value={detailSlug} onChange={(e) => setDetailSlug(e.target.value)}>
+          {(content?.products || []).map((x: any) => <option key={x.id} value={x.id}>{x.name}</option>)}
+        </select></label>
+        <p style={{ color: "#667" }}>下面就是該產品的詳細頁，標題、照片、說明、警示、規格表、按鈕都能點著改。</p></div>
+      <ProductDetail slug={detailSlug} bare /></>,
+    services: <ServicesPage bare />,
     about: <AboutPage bare />, partners: <PartnersPage bare />, news: <NewsPage bare />,
     contact: <><ContactPage bare /><Footer /></>, locations: <Locations />,
   };
@@ -219,6 +253,16 @@ export default function AdminPage() {
                     <div className="visual-edit-inner"><ContentProvider override={content}>{VISUAL[group]}</ContentProvider></div>
                   </div>
                   <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f && imgPathRef.current) upload(f, imgPathRef.current); e.target.value = ""; }} />
+                </div>
+              )}
+              {group === "menu" && (
+                <div className="group-box">
+                  <h3>Logo 文字（還沒換 Logo 圖片時顯示的字）</h3>
+                  <div className="field"><label>Logo 文字</label>
+                    <input type="text" value={content.ui?.logo || ""} onChange={(e) => update("ui.logo", e.target.value)} /></div>
+                  <div className="field"><label>Logo 小字</label>
+                    <input type="text" value={content.ui?.logoSub || ""} onChange={(e) => update("ui.logoSub", e.target.value)} /></div>
+                  <p style={{ color: "#556", lineHeight: 1.8 }}>想換成圖片 Logo：點上面畫面裡的 Logo 就能換圖；刪掉 Logo 圖片會還原成這裡的文字。</p>
                 </div>
               )}
               {group === "menu" && (
@@ -317,6 +361,16 @@ export default function AdminPage() {
 
 function Editor({ path, k, content, update, upload, depth = 0 }: { path: string; k: string; content: any; update: (p: string, v: any) => void; upload: (f: File, p: string) => void; depth?: number }) {
   const v = getPath(content, path);
+  if (k === "cat" && typeof v === "string") {
+    const opts = path.startsWith("news.")
+      ? [{ id: "company", name: content.pages?.news?.filterCompany || "公司消息" }, { id: "industry", name: content.pages?.news?.filterIndustry || "產業消息" }]
+      : (content.categories || []);
+    return (<div className="field"><label>{label(k)}</label>
+      <select value={v} onChange={(e) => update(path, e.target.value)}>
+        {opts.map((o: any) => <option key={o.id} value={o.id}>{o.name}</option>)}
+        {!opts.some((o: any) => o.id === v) && <option value={v}>{v}</option>}
+      </select></div>);
+  }
   if (typeof v === "boolean") return (
     <div className="field"><label><input type="checkbox" checked={v} onChange={(e) => update(path, e.target.checked)} /> {label(k)}</label></div>);
   if (typeof v === "string" || typeof v === "number") return (
@@ -348,7 +402,7 @@ function Editor({ path, k, content, update, upload, depth = 0 }: { path: string;
             <button className="small-btn" style={{ color: "#b3261e", borderColor: "#e0a49e" }} onClick={() => { if (confirm(`確定刪除「${item?.name || item?.title || `第 ${i + 1} 項`}」整個項目？標題、說明和照片會一起刪掉。只想刪照片請用照片旁的「只刪除照片」。`)) update(path, v.filter((_: any, j: number) => j !== i)); }}>刪除這個項目</button>
           </div>
           {typeof item === "object" && item !== null
-            ? Object.keys(item).filter((kk) => !HIDDEN_KEYS.has(kk)).map((kk) => <Editor key={kk} path={`${path}.${i}.${kk}`} k={kk} content={content} update={update} upload={upload} depth={depth + 1} />)
+            ? Object.keys(item).filter((kk) => !isHidden(`${path}.${i}.${kk}`, kk)).map((kk) => <Editor key={kk} path={`${path}.${i}.${kk}`} k={kk} content={content} update={update} upload={upload} depth={depth + 1} />)
             : <Editor path={`${path}.${i}`} k={k} content={content} update={update} upload={upload} depth={depth + 1} />}
         </details>))}
       <button className="small-btn" onClick={() => {
@@ -358,7 +412,7 @@ function Editor({ path, k, content, update, upload, depth = 0 }: { path: string;
       }}>＋ 新增一項</button>
     </div>);
   if (v && typeof v === "object") {
-    const inner = Object.keys(v).filter((kk) => !HIDDEN_KEYS.has(kk)).map((kk) => <Editor key={kk} path={`${path}.${kk}`} k={kk} content={content} update={update} upload={upload} depth={depth + 1} />);
+    const inner = Object.keys(v).filter((kk) => !isHidden(`${path}.${kk}`, kk)).map((kk) => <Editor key={kk} path={`${path}.${kk}`} k={kk} content={content} update={update} upload={upload} depth={depth + 1} />);
     if (depth === 0) return <div className="group-box"><h3>{label(k)}</h3>{inner}</div>;
     return (
       <details className="group-box fold">

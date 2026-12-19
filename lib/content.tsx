@@ -42,6 +42,24 @@ export function ContentProvider({ children, override }: { children: ReactNode; o
       } catch {}
     })();
   }, [override]);
+  // 進階設定的搜尋標題/說明在首頁生效（靜態 metadata 是預設值，載入後以內容為準）
+  const eff = override || state.c;
+  useEffect(() => {
+    if (override) return;
+    const path = window.location.pathname.replace(/\/+$/, "");
+    if (path !== "" && !path.endsWith("/jhgases-site")) return; // 只套首頁，不蓋各頁標題
+    const apply = () => {
+      if (eff.seo?.title && document.title !== eff.seo.title) document.title = eff.seo.title;
+      const meta = document.querySelector('meta[name="description"]');
+      if (meta && eff.seo?.description && meta.getAttribute("content") !== eff.seo.description) meta.setAttribute("content", eff.seo.description);
+    };
+    apply();
+    // Next 的 metadata 會在 hydration 後把標題寫回預設值，盯著 head 再套一次
+    const mo = new MutationObserver(apply);
+    mo.observe(document.head, { childList: true, subtree: true, characterData: true, attributes: true });
+    const t = setTimeout(() => mo.disconnect(), 5000);
+    return () => { mo.disconnect(); clearTimeout(t); };
+  }, [eff, override]);
   // 後台視覺編輯：override 為正在編輯的 content，改了即時反映，不另外抓雲端
   return <Ctx.Provider value={override ? { c: override, source: "admin-edit", lang, setLang } : { ...state, lang, setLang }}>{children}</Ctx.Provider>;
 }

@@ -4,6 +4,9 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { useContent } from "@/lib/content";
 import { Header, Footer, Banner, Locations, ContactForm, imgSrc } from "./chrome";
+import defaults from "@/lib/default-content.json";
+const BUILT_SLUGS = new Set((defaults as any).products.map((x: any) => x.id));
+export const productHref = (id: string) => BUILT_SLUGS.has(id) ? `/products/${id}/` : `/products/detail/?id=${encodeURIComponent(id)}`;
 
 const rich = (t: string) => ({ __html: (t || "").replace(/\n/g, "<br>") });
 
@@ -16,34 +19,36 @@ export function HomePage({ bare = false }: { bare?: boolean } = {}) {
     <div className="home-page">
       {!bare && <Header home />}
       <main>
-        <section className="hero" data-edit-img="heroImg" style={{ backgroundImage: `linear-gradient(rgba(4,42,56,.55),rgba(4,42,56,.35)),url(${imgSrc(c.heroImg)})` }}>
-          <button className="hero-arrow l" aria-label="上一張主視覺">‹</button>
+        <section className="hero" data-edit-img="heroImg" style={{ backgroundImage: c.heroImg ? `linear-gradient(rgba(4,42,56,.55),rgba(4,42,56,.35)),url(${imgSrc(c.heroImg)})` : "linear-gradient(rgba(4,42,56,.55),rgba(4,42,56,.35))" }}>
+          <button className="hero-arrow l" aria-label="上一張主視覺"><span data-edit-text="ui.heroPrev">{c.ui.heroPrev}</span></button>
           <div className="wrap"><div className="hero-copy">
-            <p className="hero-kicker" data-edit-text="hero.kicker">{heroT.kicker || c.hero.kicker}</p>
-            <h1 data-edit-text="hero.title">{heroT.title || c.hero.title}</h1>
+            <p className="hero-kicker" data-edit-text={heroT.kicker ? `heroI18n.${lang}.kicker` : "hero.kicker"}>{heroT.kicker || c.hero.kicker}</p>
+            <h1 data-edit-text={heroT.title ? `heroI18n.${lang}.title` : "hero.title"}>{heroT.title || c.hero.title}</h1>
             <p className="en"><span data-edit-text="hero.en1">{c.hero.en1}</span><br /><span data-edit-text="hero.en2">{c.hero.en2}</span></p>
             <p className="sub" data-edit-text="hero.sub">{c.hero.sub}</p>
           </div></div>
-          <button className="hero-arrow r" aria-label="下一張主視覺">›</button>
+          <button className="hero-arrow r" aria-label="下一張主視覺"><span data-edit-text="ui.heroNext">{c.ui.heroNext}</span></button>
         </section>
         <section className="svcbar" data-edit-img="home.svcbar.bgImg" style={c.home.svcbar.bgImg ? { backgroundImage: `linear-gradient(rgba(10,12,16,.78),rgba(10,12,16,.78)),url(${imgSrc(c.home.svcbar.bgImg)})`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}><div className="wrap">
           <div className="lead"><div className="serif" data-edit-text="home.svcbar.en">{c.home.svcbar.en}</div><h2 data-edit-text="home.svcbar.title">{c.home.svcbar.title}</h2></div>
           <div className="cols">{c.home.svcbar.items.map((i: any, k: number) => (
             <div className="col" key={k}><span className="ic" data-edit-img={`home.svcbar.items.${k}.iconImg`}>{i.iconImg ? <img className="icon-img" src={imgSrc(i.iconImg)} alt="" /> : i.icon}</span><span data-edit-text={`home.svcbar.items.${k}.text`}>{i.text}</span></div>))}</div>
+          <button type="button" className="visual-add-btn" data-add="svcbar-item">＋ 新增服務列小項目（小圖＋文字）</button>
         </div></section>
         <section className="blk prod-sec"><div className="wrap center">
           <div className="serif eyebrow" data-edit-text="home.prodSec.en">{c.home.prodSec.en}</div><h2 className="sec" data-edit-text="home.prodSec.title">{c.home.prodSec.title}</h2>
           <div className="cards3" style={{ textAlign: "left" }}>
-            {c.categories.slice(0, 3).map((cat: any, ci: number) => (
+            {c.categories.map((cat: any, ci: number) => ({ cat, ci })).filter(({ cat }: any) => cat.on !== false).slice(0, 3).map(({ cat, ci }: any) => (
               <Link className="pcard" key={cat.id} href={`/products/#${cat.id}`}>
                 {cat.img ? <img data-edit-img={`categories.${ci}.img`} src={imgSrc(cat.img)} alt={cat.name} /> : <EmptyImg path={`categories.${ci}.img`} />}
                 <div className="tx"><h3 data-edit-text={`categories.${ci}.name`}>{cat.name}</h3><p data-edit-text={`categories.${ci}.sub`}>{cat.sub}</p></div>
               </Link>))}
           </div>
         </div></section>
-        <section className="safety" data-edit-img="home.safety.img" style={c.home.safety.img ? { backgroundImage: `url(${imgSrc(c.home.safety.img)})` } : undefined}>
+        <section className="safety" data-edit-img="home.safety.img" style={c.home.safety.img ? { backgroundImage: `url(${imgSrc(c.home.safety.img)})` } : { backgroundImage: "none", backgroundColor: "#3c342c" }}>
           <div className="wrap">
             <div className="circles">{c.home.safety.words.map((w: string, i: number) => <div key={i} data-edit-text={`home.safety.words.${i}`}>{w}</div>)}</div>
+            <button type="button" className="visual-add-btn" data-add="safety-word">＋ 新增圈圈文字</button>
             <p className="en"><span data-edit-text="home.safety.en1">{c.home.safety.en1}</span><br /><span data-edit-text="home.safety.en2">{c.home.safety.en2}</span></p>
           </div>
         </section>
@@ -52,7 +57,7 @@ export function HomePage({ bare = false }: { bare?: boolean } = {}) {
           <div className="about-panel">
             <div className="serif eyebrow" data-edit-text="home.about.en">{c.home.about.en}</div><h2 data-edit-text="home.about.title">{c.home.about.title}</h2>
             <p data-edit-text="home.about.text" dangerouslySetInnerHTML={rich(c.home.about.text)} />
-            <Link className="readmore" href="/about/">{c.home.about.btn} <i>›</i></Link>
+            <Link className="readmore" href="/about/"><span data-edit-text="home.about.btn">{c.home.about.btn}</span> <i>›</i></Link>
           </div>
         </div></div></section>
         <section className="blk"><div className="wrap">
@@ -62,9 +67,10 @@ export function HomePage({ bare = false }: { bare?: boolean } = {}) {
               <div><h3 data-edit-text={`services.${si}.name`}>{s.name}</h3><p data-edit-text={`services.${si}.desc`}>{s.desc}</p>
                 <Link className="arrowline" href={`/services/#${s.id}`} aria-label={`${s.name} 詳細`} /></div>
             </div>))}</div>
+          <button type="button" className="visual-add-btn" data-add="service">＋ 新增服務項目（照片＋名稱＋說明）</button>
         </div></section>
         <section className="why">
-          <div className="pic" data-edit-img="home.why.img" role="img" aria-label="合作握手示意圖" style={c.home.why.img ? { backgroundImage: `url(${imgSrc(c.home.why.img)})` } : undefined} />
+          <div className="pic" data-edit-img="home.why.img" role="img" aria-label="合作握手示意圖" style={{ backgroundImage: c.home.why.img ? `url(${imgSrc(c.home.why.img)})` : "none" }} />
           <div className="tx"><div className="serif" data-edit-text="home.why.en1">{c.home.why.en1}</div><h2 data-edit-text="home.why.en2">{c.home.why.en2}</h2>
             <p className="big"><span><span data-edit-text="home.why.bigPre">{c.home.why.bigPre}</span><b data-edit-text="home.why.bigBold">{c.home.why.bigBold}</b><span data-edit-text="home.why.bigPost">{c.home.why.bigPost}</span></span></p>
             <p data-edit-text="home.why.text">{c.home.why.text}</p></div>
@@ -72,19 +78,20 @@ export function HomePage({ bare = false }: { bare?: boolean } = {}) {
         <section className="blk"><div className="wrap">
           <div className="serif eyebrow" data-edit-text="certificates.en">{c.certificates.en}</div><h2 className="sec" data-edit-text="certificates.title">{c.certificates.title}</h2>
           <div className="iso-wrap">
-            <button className="iso-arr" aria-label="上一張證書" onClick={() => setCert(Math.max(0, cert - 1))}>‹</button>
+            <button className="iso-arr" aria-label="上一張證書" onClick={() => setCert(Math.max(0, cert - 1))}><span data-edit-text="ui.isoPrev">{c.ui.isoPrev}</span></button>
             <div className="iso-track">{certs.slice(cert, cert + 2).map((it: any, i: number) => (
               <div className="cert" key={i}>
-                <div className="doc" data-edit-img={`certificates.items.${cert + i}.img`}>{it.img ? <img src={imgSrc(it.img)} alt={it.name} /> : <><span>🏅</span><b>{it.name}</b></>}</div>
+                <div className="doc" data-edit-img={`certificates.items.${cert + i}.img`}>{it.img ? <img src={imgSrc(it.img)} alt={it.name} /> : <><span data-edit-text="ui.certIcon">{c.ui.certIcon}</span><b>{it.name}</b></>}</div>
                 <h3><span data-edit-text={`certificates.items.${cert + i}.name`}>{it.name}</span><br /><span data-edit-text={`certificates.items.${cert + i}.sub`}>{it.sub}</span></h3>
               </div>))}</div>
-            <button className="iso-arr" aria-label="下一張證書" onClick={() => setCert(Math.min(Math.max(0, certs.length - 2), cert + 1))}>›</button>
+            <button className="iso-arr" aria-label="下一張證書" onClick={() => setCert(Math.min(Math.max(0, certs.length - 2), cert + 1))}><span data-edit-text="ui.isoNext">{c.ui.isoNext}</span></button>
           </div>
+          <button type="button" className="visual-add-btn" data-add="certificate">＋ 新增證書（照片＋名稱＋說明）</button>
         </div></section>
         <section className="cta" data-edit-img="home.cta.bgImg" style={c.home.cta.bgImg ? { backgroundImage: `linear-gradient(rgba(10,12,16,.78),rgba(10,12,16,.78)),url(${imgSrc(c.home.cta.bgImg)})`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}><div className="wrap">
           <div><div className="serif" data-edit-text="home.cta.en">{c.home.cta.en}</div>
             <h2><span data-edit-text="home.cta.title1">{c.home.cta.title1}</span><br /><span data-edit-text="home.cta.title2">{c.home.cta.title2}</span></h2></div>
-          <Link className="btn" href="/contact/">{c.home.cta.btn}</Link>
+          <Link className="btn" href="/contact/"><span data-edit-text="home.cta.btn">{c.home.cta.btn}</span></Link>
         </div></section>
         <section className="blk"><div className="wrap">
           <div className="serif eyebrow" data-edit-text="home.newsSec.en">{c.home.newsSec.en}</div><h2 className="sec" data-edit-text="home.newsSec.title">{c.home.newsSec.title}</h2>
@@ -92,7 +99,7 @@ export function HomePage({ bare = false }: { bare?: boolean } = {}) {
             <article className="ncard" key={n.id}>
               {n.img ? <img data-edit-img={`news.${ni}.img`} src={imgSrc(n.img)} alt="最新消息示意圖" loading="lazy" /> : <EmptyImg path={`news.${ni}.img`} />}
               <h3 data-edit-text={`news.${ni}.title`}>{n.title}</h3><div className="date" data-edit-text={`news.${ni}.date`}>{n.date}</div>
-              <Link className="readmore" href="/news/">Read More <i>›</i></Link>
+              <Link className="readmore" href="/news/"><span data-edit-text="ui.readMore">{c.ui.readMore}</span> <i>›</i></Link>
             </article>))}</div>
         </div></section>
         <Locations />
@@ -131,14 +138,16 @@ export function AboutPage({ bare = false }: { bare?: boolean } = {}) {
             <div key={i} style={{ display: "flex", gap: 18, padding: "12px 0", borderBottom: "1px solid #e6eef2" }}>
               <b data-edit-text={`pages.about.timeline.${i}.year`} style={{ minWidth: 90, color: "var(--cyan)" }}>{t.year}</b><span data-edit-text={`pages.about.timeline.${i}.text`}>{t.text}</span>
             </div>))}
+          <button type="button" className="visual-add-btn" data-add="timeline">＋ 新增沿革（年份＋說明）</button>
         </div>
       </div></section>
       {sec("glory", p.glory, "pages.about.glory")}{sec("safety", p.safety, "pages.about.safety")}
       <section className="blk" id="iso"><div className="wrap">
         <div className="serif eyebrow" data-edit-text="certificates.en">{c.certificates.en}</div><h2 className="sec" data-edit-text="certificates.title">{c.certificates.title}</h2>
         <div className="news-grid">{(c.certificates.items || []).map((it: any, i: number) => (
-          <div className="cert" key={i}><div className="doc" data-edit-img={`certificates.items.${i}.img`}>{it.img ? <img src={imgSrc(it.img)} alt={it.name} /> : <><span>🏅</span><b>{it.name}</b></>}</div><h3><span data-edit-text={`certificates.items.${i}.name`}>{it.name}</span><br /><span data-edit-text={`certificates.items.${i}.sub`}>{it.sub}</span></h3></div>))}
+          <div className="cert" key={i}><div className="doc" data-edit-img={`certificates.items.${i}.img`}>{it.img ? <img src={imgSrc(it.img)} alt={it.name} /> : <><span data-edit-text="ui.certIcon">{c.ui.certIcon}</span><b>{it.name}</b></>}</div><h3><span data-edit-text={`certificates.items.${i}.name`}>{it.name}</span><br /><span data-edit-text={`certificates.items.${i}.sub`}>{it.sub}</span></h3></div>))}
         </div>
+        <button type="button" className="visual-add-btn" data-add="certificate">＋ 新增證書（照片＋名稱＋說明）</button>
       </div></section>
       {sec("join", p.join, "pages.about.join")}
       {(p.extraSections || []).map((s: any, i: number) => <div key={i}>{sec(`extra-${i}`, s, `pages.about.extraSections.${i}`)}</div>)}
@@ -148,25 +157,31 @@ export function AboutPage({ bare = false }: { bare?: boolean } = {}) {
 }
 
 export function ProductsPage({ bare = false }: { bare?: boolean } = {}) {
+  return <Suspense fallback={null}><ProductsInner bare={bare} /></Suspense>;
+}
+function ProductsInner({ bare = false }: { bare?: boolean } = {}) {
   const { c } = useContent(); const p = c.pages.products;
+  const q = (useSearchParams().get("q") || "").trim().toLowerCase();
+  const match = (x: any) => !q || `${x.name} ${x.desc || ""}`.toLowerCase().includes(q);
   return (
     <Shell en={p.bannerEn} title={p.bannerTitle} img={p.bannerImg} pageKey="products" bare={bare}>
-      {c.categories.map((cat: any, ci: number) => (
+      {q && <section className="blk"><div className="wrap"><p>搜尋「{q}」的結果（找不到時請換關鍵字，或直接聯絡我們）。</p></div></section>}
+      {c.categories.map((cat: any, ci: number) => ({ cat, ci })).filter(({ cat }: any) => cat.on !== false && (!q || c.products.some((x: any) => x.cat === cat.id && x.on !== false && match(x)))).map(({ cat, ci }: any) => (
         <section className="blk" id={cat.id} key={cat.id}><div className="wrap">
           <div className="serif eyebrow" data-edit-text={`categories.${ci}.en`}>{cat.en}</div><h2 className="sec" data-edit-text={`categories.${ci}.name`}>{cat.name}</h2>
           {cat.img ? <img className="visual-only-img" data-edit-img={`categories.${ci}.img`} src={imgSrc(cat.img)} alt={cat.name} style={{ maxWidth: 720, width: "100%", margin: "14px 0" }} /> : <EmptyImg path={`categories.${ci}.img`} label="＋ 點我加分類照片" />}
           <p data-edit-text={`categories.${ci}.sub`} style={{ color: "#667" }}>{cat.sub}</p>
-          {cat.note && <p>{cat.note}<Link href="/contact/">{cat.noteLink}</Link>{cat.noteEnd}</p>}
+          {cat.note && <p><span data-edit-text={`categories.${ci}.note`}>{cat.note}</span><Link href="/contact/"><span data-edit-text={`categories.${ci}.noteLink`}>{cat.noteLink}</span></Link><span data-edit-text={`categories.${ci}.noteEnd`}>{cat.noteEnd}</span></p>}
           <div className="news-grid" style={{ marginTop: 22 }}>
-            {c.products.map((x: any, xi: number) => ({ x, xi })).filter(({ x }: any) => x.cat === cat.id && x.on !== false).map(({ x, xi }: any) => (
+            {c.products.map((x: any, xi: number) => ({ x, xi })).filter(({ x }: any) => x.cat === cat.id && x.on !== false && match(x)).map(({ x, xi }: any) => (
               <article className="ncard" key={x.id}>
-                <Link href={`/products/${x.id}/`}>{x.img ? <img data-edit-img={`products.${xi}.img`} src={imgSrc(x.img)} alt={x.name} loading="lazy" /> : <EmptyImg path={`products.${xi}.img`} />}</Link>
-                <h3><Link href={`/products/${x.id}/`}><span data-edit-text={`products.${xi}.name`}>{x.name}</span></Link></h3>
+                <Link href={productHref(x.id)}>{x.img ? <img data-edit-img={`products.${xi}.img`} src={imgSrc(x.img)} alt={x.name} loading="lazy" /> : <EmptyImg path={`products.${xi}.img`} />}</Link>
+                <h3><Link href={productHref(x.id)}><span data-edit-text={`products.${xi}.name`}>{x.name}</span></Link></h3>
                 <p data-edit-text={`products.${xi}.desc`} style={{ color: "#667" }}>{x.desc}</p>
                 <button className="small-btn" onClick={() => {
                   try { const l = JSON.parse(localStorage.getItem("jhs_inquiry") || "[]"); l.push(x.name); localStorage.setItem("jhs_inquiry", JSON.stringify(l)); } catch {}
                   alert(`已加入詢價：${x.name}，請用頁尾表單送出。`);
-                }}>＋ 加入詢價</button>
+                }}><span data-edit-text="ui.addInquiryBtn">{c.ui.addInquiryBtn}</span></button>
               </article>))}
           </div>
           <button type="button" className="visual-add-btn" data-add-product={cat.id}>＋ 在「{cat.name}」新增產品（照片＋名稱＋說明）</button>
@@ -177,30 +192,41 @@ export function ProductsPage({ bare = false }: { bare?: boolean } = {}) {
   );
 }
 
-export function ProductDetail({ slug }: { slug: string }) {
+export function ProductDetail({ slug, bare = false }: { slug: string; bare?: boolean }) {
   const { c } = useContent();
-  const xi = Math.max(0, c.products.findIndex((p: any) => p.id === slug));
-  const x = c.products[xi] || c.products[0];
-  const cat = c.categories.find((k: any) => k.id === x.cat);
+  const xi = c.products.findIndex((p: any) => p.id === slug);
+  if (xi < 0) return (
+    <Shell en="Products" title={c.ui.notFoundTitle} titlePath="ui.notFoundTitle" bare={bare}>
+      <section className="blk"><div className="wrap"><p><span data-edit-text="ui.notFoundText">{c.ui.notFoundText}</span><Link href="/products/"><span data-edit-text="ui.backHomeText">{c.ui.backHomeText}</span></Link></p></div></section>
+    </Shell>
+  );
+  const x = c.products[xi];
+  const ci = c.categories.findIndex((k: any) => k.id === x.cat);
+  const cat = c.categories[ci];
   const isN2o = slug === "n2o";
   return (
-    <Shell en={c.n2oPage.bannerEn} img={c.n2oPage.bannerImg} imgPath="n2oPage.bannerImg" enPath="n2oPage.bannerEn" titlePath={`products.${xi}.name`} title={x.name} crumb={`${c.ui.crumbHome} / ${c.n2oPage.crumbMid} ${x.name}`}>
+    <Shell en={c.n2oPage.bannerEn} img={c.n2oPage.bannerImg} imgPath="n2oPage.bannerImg" enPath="n2oPage.bannerEn" titlePath={`products.${xi}.name`} title={x.name} bare={bare}
+      crumb={<><span data-edit-text="ui.crumbHome">{c.ui.crumbHome}</span> / <span data-edit-text="n2oPage.crumbMid">{c.n2oPage.crumbMid}</span> <span data-edit-text={`products.${xi}.name`}>{x.name}</span></>}>
       <section className="blk"><div className="wrap">
-        <div className="serif eyebrow">{cat?.en || c.n2oPage.en}</div>
+        <div className="serif eyebrow" data-edit-text={cat ? `categories.${ci}.en` : "n2oPage.en"}>{cat?.en || c.n2oPage.en}</div>
         <h2 className="sec" data-edit-text={`products.${xi}.name`}>{x.name}</h2>
         {(isN2o ? c.n2oPage.img : x.img) ? <img data-edit-img={isN2o ? "n2oPage.img" : `products.${xi}.img`} src={imgSrc(isN2o ? c.n2oPage.img : x.img)} alt={x.name} style={{ maxWidth: 640, width: "100%", margin: "16px 0" }} /> : <EmptyImg path={isN2o ? "n2oPage.img" : `products.${xi}.img`} />}
         <p data-edit-text={`products.${xi}.desc`} style={{ lineHeight: 1.9, color: "#445" }}>{x.desc}</p>
-        {x.warn && <p className="notice">⚠ {x.warn}</p>}
+        {x.warn ? <p className="notice">⚠ <span data-edit-text={`products.${xi}.warn`}>{String(x.warn).replace(/^⚠\s*/, "")}</span></p> : <p className="edit-text-empty" data-edit-text={`products.${xi}.warn`}>＋ 點我加警示文字</p>}
         {(x.specs || []).length > 0 && (
           <div style={{ overflowX: "auto" }}><table style={{ borderCollapse: "collapse", minWidth: 560, width: "100%" }}>
-            <thead><tr>{c.n2oPage.specHeads.map((h: string, i: number) => <th key={i} style={{ background: "var(--cyan)", color: "#fff", padding: 12, textAlign: "left" }}>{h}</th>)}</tr></thead>
-            <tbody>{x.specs.map((r: any, i: number) => (
-              <tr key={i}>{[r.a, r.b, r.c].map((v: any, j: number) => <td key={j} style={{ borderBottom: "1px solid #e2ebef", padding: 12 }}>{v}</td>)}</tr>))}
+            <thead><tr>{c.n2oPage.specHeads.map((h: string, i: number) => <th key={i} style={{ background: "var(--cyan)", color: "#fff", padding: 12, textAlign: "left" }}><span data-edit-text={`n2oPage.specHeads.${i}`}>{h}</span></th>)}</tr></thead>
+            <tbody>{x.specs.map((r: any, i: number) => {
+              const cells = Array.isArray(r) ? r : [r.a, r.b, r.c];
+              const keys = Array.isArray(r) ? ["0", "1", "2"] : ["a", "b", "c"];
+              return <tr key={i}>{cells.map((v: any, j: number) => <td key={j} style={{ borderBottom: "1px solid #e2ebef", padding: 12 }}><span data-edit-text={`products.${xi}.specs.${i}.${keys[j]}`}>{v}</span></td>)}</tr>;
+            })}
             </tbody></table></div>
         )}
+        <button type="button" className="visual-add-btn" data-add-spec={xi}>＋ 新增規格列</button>
         <div className="row-btns" style={{ marginTop: 22 }}>
-          <Link className="btn" href="/contact/">{c.n2oPage.inquiryBtn}</Link>
-          <Link className="small-btn" href="/products/">{c.n2oPage.contactBtn}／回產品資訊</Link>
+          <Link className="btn" href="/contact/"><span data-edit-text="n2oPage.inquiryBtn">{c.n2oPage.inquiryBtn}</span></Link>
+          <Link className="small-btn" href="/products/"><span data-edit-text="n2oPage.contactBtn">{c.n2oPage.contactBtn}</span>／<span data-edit-text="n2oPage.backBtn">{c.n2oPage.backBtn || "回產品資訊"}</span></Link>
         </div>
       </div></section>
     </Shell>
@@ -216,7 +242,7 @@ export function ServicesPage({ bare = false }: { bare?: boolean } = {}) {
           <div className="serif eyebrow" data-edit-text="pages.services.en">{p.en}</div><h2 className="sec"><span data-edit-img={`services.${si}.iconImg`}>{s.iconImg ? <img className="icon-img inline" src={imgSrc(s.iconImg)} alt="" /> : s.icon}</span> <span data-edit-text={`services.${si}.name`}>{s.name}</span></h2>
           {s.img ? <img data-edit-img={`services.${si}.img`} src={imgSrc(s.img)} alt={s.name} style={{ maxWidth: 720, width: "100%", margin: "16px 0" }} /> : <EmptyImg path={`services.${si}.img`} />}
           <p data-edit-text={`services.${si}.desc`} style={{ lineHeight: 1.9, color: "#445" }}>{s.desc}</p>
-          <Link className="btn" href="/contact/">{c.ui.serviceBtn}</Link>
+          <Link className="btn" href="/contact/"><span data-edit-text="ui.serviceBtn">{c.ui.serviceBtn}</span></Link>
         </div></section>
       ))}
       <div className="wrap" style={{ paddingBottom: 40 }}><button type="button" className="visual-add-btn big" data-add="service">＋ 新增服務項目（照片＋名稱＋說明）</button></div>
@@ -252,9 +278,9 @@ export function NewsPage({ bare = false }: { bare?: boolean } = {}) {
         <div className="serif eyebrow" data-edit-text="pages.news.en">{p.en}</div><h2 className="sec" data-edit-text="pages.news.title">{p.title}</h2>
         {p.img ? <img data-edit-img="pages.news.img" src={imgSrc(p.img)} alt={p.title} style={{ maxWidth: 720, width: "100%", margin: "18px 0" }} /> : <EmptyImg path="pages.news.img" />}
         <div className="row-btns" id="company">
-          <button className="small-btn" onClick={() => setCat("all")}>{p.filterAll}</button>
-          <button className="small-btn" onClick={() => setCat("company")}>{p.filterCompany}</button>
-          <button className="small-btn" id="industry" onClick={() => setCat("industry")}>{p.filterIndustry}</button>
+          <button className="small-btn" onClick={() => setCat("all")}><span data-edit-text="pages.news.filterAll">{p.filterAll}</span></button>
+          <button className="small-btn" onClick={() => setCat("company")}><span data-edit-text="pages.news.filterCompany">{p.filterCompany}</span></button>
+          <button className="small-btn" id="industry" onClick={() => setCat("industry")}><span data-edit-text="pages.news.filterIndustry">{p.filterIndustry}</span></button>
         </div>
         <button type="button" className="visual-add-btn big" data-add="news">＋ 新增消息（照片＋標題＋內文）</button>
         <div className="news-grid">{list.map(({ n, ni }: any) => (
@@ -267,7 +293,9 @@ export function NewsPage({ bare = false }: { bare?: boolean } = {}) {
           <h2 className="sec" data-edit-text="pages.news.recruit.title">{p.recruit?.title || "人才招募"}</h2>
           {p.recruit?.img ? <img data-edit-img="pages.news.recruit.img" src={imgSrc(p.recruit.img)} alt={p.recruit.title} style={{ maxWidth: 720, width: "100%", margin: "18px 0" }} /> : <EmptyImg path="pages.news.recruit.img" />}
           <p data-edit-text="pages.news.recruit.text" style={{ color: "#445", lineHeight: 1.9 }}>{p.recruit?.text}</p>
-          {(p.recruit as any)?.url && <a className="btn" href={(p.recruit as any).url} target="_blank" rel="noreferrer">{p.recruit.btn || "前往 104"}</a>}
+          {(p.recruit as any)?.url
+            ? <a className="btn" href={(p.recruit as any).url} target="_blank" rel="noreferrer"><span data-edit-text="pages.news.recruit.btn">{p.recruit.btn || "前往 104"}</span></a>
+            : <p className="edit-text-empty" data-edit-text="pages.news.recruit.btn">＋ 招募按鈕文字：{p.recruit?.btn}（在下方進階欄位「人才招募→連結網址」填網址後，按鈕才會出現在前台；點我改按鈕文字）</p>}
         </div>
       </div></section>
     </Shell>
@@ -292,14 +320,19 @@ function CustomInner() {
   const { c } = useContent();
   const id = useSearchParams().get("id") || "";
   const pi = (c.customPages || []).findIndex((p: any) => p.id === id);
-  const page = (c.customPages || [])[pi];
-  if (!page) return (
-    <Shell en="Page" title={c.ui.notFoundTitle}>
-      <section className="blk"><div className="wrap"><p>{c.ui.notFoundText}<Link href="/">回首頁</Link></p></div></section>
+  if (pi < 0) return (
+    <Shell en="Page" title={c.ui.notFoundTitle} titlePath="ui.notFoundTitle">
+      <section className="blk"><div className="wrap"><p><span data-edit-text="ui.notFoundText">{c.ui.notFoundText}</span><Link href="/"><span data-edit-text="ui.backHomeText">{c.ui.backHomeText}</span></Link></p></div></section>
     </Shell>
   );
+  return <CustomPageView pi={pi} />;
+}
+export function CustomPageView({ pi, bare = false }: { pi: number; bare?: boolean }) {
+  const { c } = useContent();
+  const page = (c.customPages || [])[pi];
+  if (!page) return null;
   return (
-    <Shell en={page.en || "Page"} title={page.title} enPath={`customPages.${pi}.en`} titlePath={`customPages.${pi}.title`}>
+    <Shell en={page.en || "Page"} title={page.title} img={page.bannerImg} imgPath={`customPages.${pi}.bannerImg`} enPath={`customPages.${pi}.en`} titlePath={`customPages.${pi}.title`} bare={bare}>
       <section className="blk"><div className="wrap">
         {page.img ? <img data-edit-img={`customPages.${pi}.img`} src={imgSrc(page.img)} alt={page.title} style={{ maxWidth: 760, width: "100%", marginBottom: 18 }} /> : <EmptyImg path={`customPages.${pi}.img`} />}
         <p data-edit-text={`customPages.${pi}.intro`} style={{ lineHeight: 1.9, color: "#445" }}>{page.intro}</p>
