@@ -144,8 +144,39 @@ export default function AdminPage() {
     });
     setDirty(true); setSaved("");
   }
+  function deleteItem(path: string) {
+    const ks = path.split("."); const idx = Number(ks[ks.length - 1]);
+    const arrPath = ks.slice(0, -1).join(".");
+    const item = getPath(content, path);
+    const name = item?.name || item?.title || item?.text || (typeof item === "string" ? item : `第 ${idx + 1} 項`);
+    let msg = `確定刪除「${name}」整個項目？標題、說明和照片會一起刪掉。只想刪照片請點照片選「刪除照片」。`;
+    if (/^menu\.\d+$/.test(path)) {
+      const kids = (item?.children || []).length;
+      msg = `確定刪除選單分類「${name}」？前台選單就不再顯示${kids ? `，底下 ${kids} 個下拉項目會一起移除` : ""}${item?.type === "custom" ? "，這個分類的自訂頁面內容也會一併刪除" : ""}。`;
+    } else if (/^menu\.\d+\.children\.\d+$/.test(path)) {
+      msg = `確定刪除下拉項目「${name}」？前台選單就不再顯示這個下拉。`;
+    } else if (/^categories\.\d+$/.test(path)) {
+      const n = (content.products || []).filter((x: any) => x.cat === item?.id).length;
+      msg = `確定刪除產品分類「${name}」？${n ? `底下 ${n} 個產品會一起刪除，` : ""}前台就不再顯示這個分類。`;
+    }
+    if (!confirm(msg)) return;
+    setContent((prev: any) => {
+      const next = structuredClone(prev);
+      const arr = getPath(next, arrPath);
+      const removed = arr[idx];
+      arr.splice(idx, 1);
+      if (/^menu\.\d+$/.test(path) && removed?.type === "custom")
+        next.customPages = (next.customPages || []).filter((cp: any) => cp.id !== removed.id);
+      if (/^categories\.\d+$/.test(path))
+        next.products = (next.products || []).filter((x: any) => x.cat !== removed?.id);
+      return next;
+    });
+    setDirty(true); setSaved("");
+  }
   function onVisualClick(e: any) {
     const t = e.target as HTMLElement;
+    const delBtn = t.closest("[data-del]") as HTMLElement | null;
+    if (delBtn?.dataset.del) { e.preventDefault(); e.stopPropagation(); deleteItem(delBtn.dataset.del); return; }
     const addBtn = t.closest("[data-add],[data-add-product],[data-add-custom-section],[data-add-dropdown],[data-add-spec]") as HTMLElement | null;
     if (addBtn) {
       e.preventDefault(); e.stopPropagation();
@@ -181,7 +212,7 @@ export default function AdminPage() {
     if (t.closest("a")) { e.preventDefault(); return; }
   }
   const VISUAL: Record<string, any> = {
-    menu: <><Header /><div className="wrap" style={{ padding: "18px 20px" }}><button type="button" className="visual-add-btn big" data-add="menu-category">＋ 新增選單分類（自動建新頁面）</button><p style={{ color: "#667" }}>選單名稱點了就能改；每個分類底下平鋪它的下拉項目，點名稱改字、按「＋ 新增下拉項目」新增。Logo 點了換圖片，Logo 文字在下方「Logo 文字」欄位改。刪除／排序在下方進階完整欄位。</p></div>
+    menu: <><Header /><div className="wrap" style={{ padding: "18px 20px" }}><button type="button" className="visual-add-btn big" data-add="menu-category">＋ 新增選單分類（自動建新頁面）</button><p style={{ color: "#667" }}>選單名稱點了就能改；每個分類底下平鋪它的下拉項目，點名稱改字、按「＋ 新增下拉項目」新增。Logo 點了換圖片，Logo 文字在下方「Logo 文字」欄位改。每個分類底下有「刪除這個分類」、下拉項目旁有「刪除」；排序在下方進階完整欄位。</p></div>
       {(content?.customPages || []).map((cp: any, pi: number) => (
         <div key={cp.id || pi}><h3 style={{ padding: "10px 20px 0" }}>自訂頁面：{cp.title}（前台同款，點照片／文字直接改）</h3><CustomPageView pi={pi} bare /></div>))}</>,
     home: <HomePage bare />,
@@ -315,7 +346,7 @@ export default function AdminPage() {
                 </div>
               )}
               <details className="group-box fold advanced-fields">
-                <summary><b>進階完整欄位（平常不用打開）</b><span className="fold-hint">刪除／排序／顯示開關在這裡</span></summary>
+                <summary><b>進階完整欄位（平常不用打開）</b><span className="fold-hint">排序／顯示開關在這裡</span></summary>
                 {g?.paths.map((p) => <Editor key={p} path={p} k={p.split(".").pop() || p} content={content} update={update} upload={upload} />)}
               </details>
               <div className="save-bar">

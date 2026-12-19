@@ -58,8 +58,9 @@ export function Header({ home = false }: { home?: boolean }) {
               <div className="item" key={m.id || m.name}>
                 <Link href={routeHref(m.href)}><span data-edit-text={`menu.${m._idx}.name`}>{m.name}</span>{kids.length ? <span className="tri">▼</span> : null}</Link>
                 <div className="drop">{kids.map((ch: any) => (
-                    <Link key={ch._i} href={routeHref(ch.href)}><span data-edit-text={`menu.${m._idx}.children.${ch._i}.name`}>{ch.name}</span></Link>))}
+                    <span className="drop-row" key={ch._i}><Link href={routeHref(ch.href)}><span data-edit-text={`menu.${m._idx}.children.${ch._i}.name`}>{ch.name}</span></Link><button type="button" className="visual-del-btn small" data-del={`menu.${m._idx}.children.${ch._i}`}>刪除</button></span>))}
                     <button type="button" className="visual-add-btn" data-add-dropdown={m._idx}>＋ 新增下拉項目</button>
+                    <button type="button" className="visual-del-btn" data-del={`menu.${m._idx}`}>刪除這個分類</button>
                   </div>
               </div>
               );
@@ -167,6 +168,7 @@ export function Locations() {
         {(c.locations || []).map((l: any, i: number) => (
           <div className={`row${open === i ? " open" : ""}`} key={i}>
             <button onClick={() => setOpen(open === i ? -1 : i)}><span data-edit-text="ui.mapPinIcon">{c.ui.mapPinIcon}</span> <span data-edit-text={`locations.${i}.name`}>{l.name}</span><span>▾</span></button>
+            <button type="button" className="visual-del-btn" data-del={`locations.${i}`}>刪除這個據點</button>
             {open === i && <div className="body"><span data-edit-text={`locations.${i}.address`}>{l.address || l.addr}</span>{l.phone ? <><br /><span data-edit-text={`locations.${i}.phone`}>{l.phone}</span></> : <span className="edit-text-empty" data-edit-text={`locations.${i}.phone`}>＋ 點我加電話</span>}{l.email ? <><br /><span data-edit-text={`locations.${i}.email`}>{l.email}</span></> : <span className="edit-text-empty" data-edit-text={`locations.${i}.email`}>＋ 點我加信箱</span>}</div>}
           </div>
         ))}

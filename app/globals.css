@@ -447,7 +447,17 @@ details.fold>.field:last-child,details.fold>.group-box:last-child{margin-bottom:
 .fold-hint{color:#89a;font-size:13px}
 
 /* 視覺編輯（後台前台同款畫面） */
-.edit-img-empty,.edit-text-empty,.visual-add-btn{display:none}
+.edit-img-empty,.edit-text-empty,.visual-add-btn,.visual-del-btn,.visual-del-cell{display:none}
+.visual-edit .visual-del-btn{display:block;width:100%;margin:10px 0;padding:11px;background:#fff;border:1px solid #e0a49e;color:#b3261e;font-size:15px;font-weight:700;cursor:pointer;border-radius:4px}
+.visual-edit .visual-del-btn:hover{background:#fdf0ef}
+.visual-edit .visual-del-btn.small{width:auto;margin:6px 0;padding:6px 12px;font-size:13px}
+.visual-edit .visual-del-cell{display:table-cell}
+.visual-edit .drop .visual-del-btn{margin:6px 0 0;padding:9px;font-size:14px}
+.visual-edit .drop-row{display:flex;align-items:center;gap:6px}
+.visual-edit .drop-row>a{flex:1}
+.visual-edit .drop-row .visual-del-btn.small{margin:0;flex:none}
+.loc-panel .visual-del-btn{display:none}
+.visual-edit .loc-panel .visual-del-btn{display:block}
 .visual-box{padding:14px}
 .visual-edit{border:2px solid var(--cyan);overflow-x:auto;overflow-y:hidden;background:#fff}
 .visual-edit-inner{min-width:1580px}
@@ -480,7 +490,7 @@ details.fold>.field:last-child,details.fold>.group-box:last-child{margin-bottom:
 .visual-edit .visual-only-img{display:block}
 
 /* 前台：沒有下拉項目的分類不要出現空白下拉條（裡面只有後台新增按鈕） */
-.drop:has(> .visual-add-btn:only-child){display:none!important}
+.drop:not(:has(> .drop-row)){display:none!important}
 /* 後台視覺區：下拉平鋪展開，不用 hover 浮層、不遮擋下方內容 */
 .visual-edit header.main .bar{height:auto;align-items:flex-start;max-width:none;padding:16px 36px;gap:64px;justify-content:flex-start}
 .visual-edit header.main .logo{flex:none;margin-right:8px}
@@ -500,7 +510,7 @@ main img,footer img{max-width:100%;height:auto}
 footer .logo-img{max-height:56px}
 .visual-edit .logo{cursor:pointer}
 
-.visual-edit .drop:has(> .visual-add-btn:only-child){display:block!important}
+.visual-edit .drop:not(:has(> .drop-row)){display:block!important}
 
 .icon-img{width:40px;height:40px;object-fit:contain;display:block;margin:0 auto}
 .svc-item .ic .icon-img{width:30px;height:30px}

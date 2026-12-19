@@ -32,7 +32,7 @@ export function HomePage({ bare = false }: { bare?: boolean } = {}) {
         <section className="svcbar" data-edit-img="home.svcbar.bgImg" style={c.home.svcbar.bgImg ? { backgroundImage: `linear-gradient(rgba(10,12,16,.78),rgba(10,12,16,.78)),url(${imgSrc(c.home.svcbar.bgImg)})`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}><div className="wrap">
           <div className="lead"><div className="serif" data-edit-text="home.svcbar.en">{c.home.svcbar.en}</div><h2 data-edit-text="home.svcbar.title">{c.home.svcbar.title}</h2></div>
           <div className="cols">{c.home.svcbar.items.map((i: any, k: number) => (
-            <div className="col" key={k}><span className="ic" data-edit-img={`home.svcbar.items.${k}.iconImg`}>{i.iconImg ? <img className="icon-img" src={imgSrc(i.iconImg)} alt="" /> : i.icon}</span><span data-edit-text={`home.svcbar.items.${k}.text`}>{i.text}</span></div>))}</div>
+            <div className="col" key={k}><span className="ic" data-edit-img={`home.svcbar.items.${k}.iconImg`}>{i.iconImg ? <img className="icon-img" src={imgSrc(i.iconImg)} alt="" /> : i.icon}</span><span data-edit-text={`home.svcbar.items.${k}.text`}>{i.text}</span><button type="button" className="visual-del-btn small" data-del={`home.svcbar.items.${k}`}>刪除</button></div>))}</div>
           <button type="button" className="visual-add-btn" data-add="svcbar-item">＋ 新增服務列小項目（小圖＋文字）</button>
         </div></section>
         <section className="blk prod-sec"><div className="wrap center">
@@ -47,7 +47,7 @@ export function HomePage({ bare = false }: { bare?: boolean } = {}) {
         </div></section>
         <section className="safety" data-edit-img="home.safety.img" style={c.home.safety.img ? { backgroundImage: `url(${imgSrc(c.home.safety.img)})` } : { backgroundImage: "none", backgroundColor: "#3c342c" }}>
           <div className="wrap">
-            <div className="circles">{c.home.safety.words.map((w: string, i: number) => <div key={i} data-edit-text={`home.safety.words.${i}`}>{w}</div>)}</div>
+            <div className="circles">{c.home.safety.words.map((w: string, i: number) => <div key={i}><span data-edit-text={`home.safety.words.${i}`}>{w}</span><button type="button" className="visual-del-btn small" data-del={`home.safety.words.${i}`}>刪除</button></div>)}</div>
             <button type="button" className="visual-add-btn" data-add="safety-word">＋ 新增圈圈文字</button>
             <p className="en"><span data-edit-text="home.safety.en1">{c.home.safety.en1}</span><br /><span data-edit-text="home.safety.en2">{c.home.safety.en2}</span></p>
           </div>
@@ -65,7 +65,7 @@ export function HomePage({ bare = false }: { bare?: boolean } = {}) {
           <div className="svc-grid">{c.services.map((s: any, si: number) => (
             <div className="svc-item" key={s.id}><div className="ic" data-edit-img={`services.${si}.iconImg`}>{s.iconImg ? <img className="icon-img" src={imgSrc(s.iconImg)} alt="" /> : s.icon}</div>
               <div><h3 data-edit-text={`services.${si}.name`}>{s.name}</h3><p data-edit-text={`services.${si}.desc`}>{s.desc}</p>
-                <Link className="arrowline" href={`/services/#${s.id}`} aria-label={`${s.name} 詳細`} /></div>
+                <Link className="arrowline" href={`/services/#${s.id}`} aria-label={`${s.name} 詳細`} /><button type="button" className="visual-del-btn" data-del={`services.${si}`}>刪除這個服務</button></div>
             </div>))}</div>
           <button type="button" className="visual-add-btn" data-add="service">＋ 新增服務項目（照片＋名稱＋說明）</button>
         </div></section>
@@ -83,6 +83,7 @@ export function HomePage({ bare = false }: { bare?: boolean } = {}) {
               <div className="cert" key={i}>
                 <div className="doc" data-edit-img={`certificates.items.${cert + i}.img`}>{it.img ? <img src={imgSrc(it.img)} alt={it.name} /> : <><span data-edit-text="ui.certIcon">{c.ui.certIcon}</span><b>{it.name}</b></>}</div>
                 <h3><span data-edit-text={`certificates.items.${cert + i}.name`}>{it.name}</span><br /><span data-edit-text={`certificates.items.${cert + i}.sub`}>{it.sub}</span></h3>
+                <button type="button" className="visual-del-btn" data-del={`certificates.items.${cert + i}`}>刪除這張證書</button>
               </div>))}</div>
             <button className="iso-arr" aria-label="下一張證書" onClick={() => setCert(Math.min(Math.max(0, certs.length - 2), cert + 1))}><span data-edit-text="ui.isoNext">{c.ui.isoNext}</span></button>
           </div>
@@ -121,11 +122,12 @@ const EmptyImg = ({ path, label = "＋ 點我加照片" }: { path: string; label
 
 export function AboutPage({ bare = false }: { bare?: boolean } = {}) {
   const { c } = useContent(); const p = c.pages.about;
-  const sec = (id: string, s: any, path: string) => (
+  const sec = (id: string, s: any, path: string, delPath?: string) => (
     <section className="blk" id={id}><div className="wrap">
       <div className="serif eyebrow" data-edit-text={`${path}.en`}>{s.en}</div><h2 className="sec" data-edit-text={`${path}.title`}>{s.title}</h2>
       {s.img ? <img data-edit-img={`${path}.img`} src={imgSrc(s.img)} alt={s.title} style={{ maxWidth: 720, width: "100%", margin: "18px 0" }} /> : <EmptyImg path={`${path}.img`} />}
       <p data-edit-text={`${path}.text`} style={{ lineHeight: 1.9, color: "#445" }}>{s.text}</p>
+      {delPath && <button type="button" className="visual-del-btn" data-del={delPath}>刪除這個段落</button>}
     </div></section>
   );
   return (
@@ -136,7 +138,7 @@ export function AboutPage({ bare = false }: { bare?: boolean } = {}) {
         <div style={{ textAlign: "left", maxWidth: 760, margin: "24px auto" }}>
           {(p.timeline || []).map((t: any, i: number) => (
             <div key={i} style={{ display: "flex", gap: 18, padding: "12px 0", borderBottom: "1px solid #e6eef2" }}>
-              <b data-edit-text={`pages.about.timeline.${i}.year`} style={{ minWidth: 90, color: "var(--cyan)" }}>{t.year}</b><span data-edit-text={`pages.about.timeline.${i}.text`}>{t.text}</span>
+              <b data-edit-text={`pages.about.timeline.${i}.year`} style={{ minWidth: 90, color: "var(--cyan)" }}>{t.year}</b><span data-edit-text={`pages.about.timeline.${i}.text`} style={{ flex: 1 }}>{t.text}</span><button type="button" className="visual-del-btn small" data-del={`pages.about.timeline.${i}`}>刪除</button>
             </div>))}
           <button type="button" className="visual-add-btn" data-add="timeline">＋ 新增沿革（年份＋說明）</button>
         </div>
@@ -145,12 +147,12 @@ export function AboutPage({ bare = false }: { bare?: boolean } = {}) {
       <section className="blk" id="iso"><div className="wrap">
         <div className="serif eyebrow" data-edit-text="certificates.en">{c.certificates.en}</div><h2 className="sec" data-edit-text="certificates.title">{c.certificates.title}</h2>
         <div className="news-grid">{(c.certificates.items || []).map((it: any, i: number) => (
-          <div className="cert" key={i}><div className="doc" data-edit-img={`certificates.items.${i}.img`}>{it.img ? <img src={imgSrc(it.img)} alt={it.name} /> : <><span data-edit-text="ui.certIcon">{c.ui.certIcon}</span><b>{it.name}</b></>}</div><h3><span data-edit-text={`certificates.items.${i}.name`}>{it.name}</span><br /><span data-edit-text={`certificates.items.${i}.sub`}>{it.sub}</span></h3></div>))}
+          <div className="cert" key={i}><div className="doc" data-edit-img={`certificates.items.${i}.img`}>{it.img ? <img src={imgSrc(it.img)} alt={it.name} /> : <><span data-edit-text="ui.certIcon">{c.ui.certIcon}</span><b>{it.name}</b></>}</div><h3><span data-edit-text={`certificates.items.${i}.name`}>{it.name}</span><br /><span data-edit-text={`certificates.items.${i}.sub`}>{it.sub}</span></h3><button type="button" className="visual-del-btn" data-del={`certificates.items.${i}`}>刪除這張證書</button></div>))}
         </div>
         <button type="button" className="visual-add-btn" data-add="certificate">＋ 新增證書（照片＋名稱＋說明）</button>
       </div></section>
       {sec("join", p.join, "pages.about.join")}
-      {(p.extraSections || []).map((s: any, i: number) => <div key={i}>{sec(`extra-${i}`, s, `pages.about.extraSections.${i}`)}</div>)}
+      {(p.extraSections || []).map((s: any, i: number) => <div key={i}>{sec(`extra-${i}`, s, `pages.about.extraSections.${i}`, `pages.about.extraSections.${i}`)}</div>)}
       <div className="wrap"><button type="button" className="visual-add-btn" data-add="about-section">＋ 新增段落（標題＋照片＋說明）</button></div>
     </Shell>
   );
@@ -182,9 +184,11 @@ function ProductsInner({ bare = false }: { bare?: boolean } = {}) {
                   try { const l = JSON.parse(localStorage.getItem("jhs_inquiry") || "[]"); l.push(x.name); localStorage.setItem("jhs_inquiry", JSON.stringify(l)); } catch {}
                   alert(`已加入詢價：${x.name}，請用頁尾表單送出。`);
                 }}><span data-edit-text="ui.addInquiryBtn">{c.ui.addInquiryBtn}</span></button>
+                <button type="button" className="visual-del-btn" data-del={`products.${xi}`}>刪除這個產品</button>
               </article>))}
           </div>
           <button type="button" className="visual-add-btn" data-add-product={cat.id}>＋ 在「{cat.name}」新增產品（照片＋名稱＋說明）</button>
+          <button type="button" className="visual-del-btn" data-del={`categories.${ci}`}>刪除「{cat.name}」這個分類</button>
         </div></section>
       ))}
       <div className="wrap" style={{ paddingBottom: 40 }}><button type="button" className="visual-add-btn big" data-add="category">＋ 新增產品分類（大項目）</button></div>
@@ -219,7 +223,7 @@ export function ProductDetail({ slug, bare = false }: { slug: string; bare?: boo
             <tbody>{x.specs.map((r: any, i: number) => {
               const cells = Array.isArray(r) ? r : [r.a, r.b, r.c];
               const keys = Array.isArray(r) ? ["0", "1", "2"] : ["a", "b", "c"];
-              return <tr key={i}>{cells.map((v: any, j: number) => <td key={j} style={{ borderBottom: "1px solid #e2ebef", padding: 12 }}><span data-edit-text={`products.${xi}.specs.${i}.${keys[j]}`}>{v}</span></td>)}</tr>;
+              return <tr key={i}>{cells.map((v: any, j: number) => <td key={j} style={{ borderBottom: "1px solid #e2ebef", padding: 12 }}><span data-edit-text={`products.${xi}.specs.${i}.${keys[j]}`}>{v}</span></td>)}<td className="visual-del-cell"><button type="button" className="visual-del-btn small" data-del={`products.${xi}.specs.${i}`}>刪除這列</button></td></tr>;
             })}
             </tbody></table></div>
         )}
@@ -243,6 +247,7 @@ export function ServicesPage({ bare = false }: { bare?: boolean } = {}) {
           {s.img ? <img data-edit-img={`services.${si}.img`} src={imgSrc(s.img)} alt={s.name} style={{ maxWidth: 720, width: "100%", margin: "16px 0" }} /> : <EmptyImg path={`services.${si}.img`} />}
           <p data-edit-text={`services.${si}.desc`} style={{ lineHeight: 1.9, color: "#445" }}>{s.desc}</p>
           <Link className="btn" href="/contact/"><span data-edit-text="ui.serviceBtn">{c.ui.serviceBtn}</span></Link>
+          <button type="button" className="visual-del-btn" data-del={`services.${si}`}>刪除這個服務</button>
         </div></section>
       ))}
       <div className="wrap" style={{ paddingBottom: 40 }}><button type="button" className="visual-add-btn big" data-add="service">＋ 新增服務項目（照片＋名稱＋說明）</button></div>
@@ -260,7 +265,7 @@ export function PartnersPage({ bare = false }: { bare?: boolean } = {}) {
         <p data-edit-text="pages.partners.text" style={{ lineHeight: 1.9, color: "#445" }}>{p.text}</p>
         <div className="news-grid" style={{ marginTop: 22 }}>
           {(p.logos || []).map((l: any, i: number) => (
-            <div className="cert" key={i}><div className="doc" data-edit-img={`pages.partners.logos.${i}.img`}>{l.img ? <img src={imgSrc(l.img)} alt={l.name} /> : <b>{l.name}</b>}</div><h3 data-edit-text={`pages.partners.logos.${i}.name`}>{l.name}</h3></div>))}
+            <div className="cert" key={i}><div className="doc" data-edit-img={`pages.partners.logos.${i}.img`}>{l.img ? <img src={imgSrc(l.img)} alt={l.name} /> : <b>{l.name}</b>}</div><h3 data-edit-text={`pages.partners.logos.${i}.name`}>{l.name}</h3><button type="button" className="visual-del-btn" data-del={`pages.partners.logos.${i}`}>刪除這個標誌</button></div>))}
         </div>
         <button type="button" className="visual-add-btn" data-add="partner-logo">＋ 新增客戶標誌（照片＋名稱）</button>
       </div></section>
@@ -288,6 +293,7 @@ export function NewsPage({ bare = false }: { bare?: boolean } = {}) {
             {n.img ? <img data-edit-img={`news.${ni}.img`} src={imgSrc(n.img)} alt="最新消息示意圖" loading="lazy" /> : <EmptyImg path={`news.${ni}.img`} />}
             <h3 data-edit-text={`news.${ni}.title`}>{n.title}</h3><div className="date" data-edit-text={`news.${ni}.date`}>{n.date}</div>
             {n.body ? <p data-edit-text={`news.${ni}.body`} style={{ color: "#556", lineHeight: 1.8 }}>{n.body}</p> : <p data-edit-text={`news.${ni}.body`} className="edit-text-empty">＋ 點我加內文</p>}
+            <button type="button" className="visual-del-btn" data-del={`news.${ni}`}>刪除這則消息</button>
           </article>))}</div>
         <div id="recruit" style={{ marginTop: 36 }}>
           <h2 className="sec" data-edit-text="pages.news.recruit.title">{p.recruit?.title || "人才招募"}</h2>
@@ -341,6 +347,7 @@ export function CustomPageView({ pi, bare = false }: { pi: number; bare?: boolea
             <h2 className="sec" data-edit-text={`customPages.${pi}.sections.${i}.title`}>{s.title}</h2>
             {s.img ? <img data-edit-img={`customPages.${pi}.sections.${i}.img`} src={imgSrc(s.img)} alt={s.title} style={{ maxWidth: 720, width: "100%", margin: "12px 0" }} /> : <EmptyImg path={`customPages.${pi}.sections.${i}.img`} />}
             <p data-edit-text={`customPages.${pi}.sections.${i}.text`} style={{ lineHeight: 1.9, color: "#445" }}>{s.text}</p>
+            <button type="button" className="visual-del-btn" data-del={`customPages.${pi}.sections.${i}`}>刪除這個段落</button>
           </div>))}
         <button type="button" className="visual-add-btn big" data-add-custom-section={pi}>＋ 新增段落（標題＋照片＋說明）</button>
       </div></section>
