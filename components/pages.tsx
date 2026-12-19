@@ -118,6 +118,54 @@ function Shell({ en, title, crumb, img, pageKey, imgPath, enPath, titlePath, bar
 const EmptyImg = ({ path, label = "＋ 點我加照片" }: { path: string; label?: string }) => (
   <div className="edit-img-empty" data-edit-img={path}>{label}</div>);
 
+// 文章區塊：自訂頁面／消息內文／關於新增段落共用。後台可新增大標題、小標題、段落、
+// 圖片、條列清單、按鈕連結，逐塊刪除與上下移動；前台只顯示內容本身。
+const BLOCK_TYPES: [string, string][] = [["h2", "大標題"], ["h3", "小標題"], ["p", "段落文字"], ["img", "圖片"], ["list", "條列清單"], ["button", "按鈕連結"]];
+export function ArticleBlocks({ basePath, blocks }: { basePath: string; blocks: any[] }) {
+  return (
+    <div className="article">
+      {(blocks || []).map((b: any, i: number) => {
+        const bp = `${basePath}.${i}`;
+        return (
+          <div className="article-block" key={i}>
+            {b.type === "h2" && <h2 className="article-h2" data-edit-text={`${bp}.text`}>{b.text}</h2>}
+            {b.type === "h3" && <h3 className="article-h3" data-edit-text={`${bp}.text`}>{b.text}</h3>}
+            {b.type === "p" && <p className="article-p" data-edit-text={`${bp}.text`} dangerouslySetInnerHTML={rich(b.text || "")} />}
+            {b.type === "img" && (<figure className="article-fig">
+              {b.img ? <img data-edit-img={`${bp}.img`} src={imgSrc(b.img)} alt={b.caption || ""} loading="lazy" /> : <EmptyImg path={`${bp}.img`} />}
+              {b.caption ? <figcaption data-edit-text={`${bp}.caption`}>{b.caption}</figcaption>
+                : <figcaption className="edit-text-empty" data-edit-text={`${bp}.caption`}>＋ 點我加圖片說明（可留空）</figcaption>}
+            </figure>)}
+            {b.type === "list" && (<div>
+              <ul className="article-list">{(b.items || []).map((it: string, j: number) => (
+                <li key={j}><span data-edit-text={`${bp}.items.${j}`}>{it}</span>
+                  <button type="button" className="visual-del-btn small" data-del={`${bp}.items.${j}`}>刪除這一項</button></li>))}
+              </ul>
+              <button type="button" className="visual-add-btn" data-add-list-item={bp}>＋ 新增清單項目</button>
+            </div>)}
+            {b.type === "button" && (<p className="article-btn">
+              {b.href ? <Link className="btn" href={routeHref(b.href)} {...extProps(b.href)}><span data-edit-text={`${bp}.btn`}>{b.btn || "了解更多"}</span></Link>
+                : <span className="btn article-btn-unset"><span data-edit-text={`${bp}.btn`}>{b.btn || "按鈕文字"}</span></span>}
+              <SetLinkBtn path={bp} nameKey="btn" label="設定這個按鈕連到哪" />
+            </p>)}
+            <div className="block-tools">
+              <button type="button" data-block-move={`${bp}|-1`}>↑ 上移</button>
+              <button type="button" data-block-move={`${bp}|1`}>↓ 下移</button>
+              <button type="button" className="danger" data-del={bp}>刪除這個區塊</button>
+            </div>
+          </div>
+        );
+      })}
+      <div className="block-add">
+        <span>＋ 新增區塊：</span>
+        {BLOCK_TYPES.map(([t, label]) => (
+          <button key={t} type="button" data-add-block={`${basePath}|${t}`}>{label}</button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function AboutPage({ bare = false }: { bare?: boolean } = {}) {
   const { c } = useContent(); const p = c.pages.about;
   const sec = (id: string, s: any, path: string, delPath?: string) => (
@@ -152,7 +200,8 @@ export function AboutPage({ bare = false }: { bare?: boolean } = {}) {
         <button type="button" className="visual-add-btn" data-add="certificate">＋ 新增證書（照片＋名稱＋說明）</button>
       </div></section>
       {sec("join", p.join, "pages.about.join")}
-      {(p.extraSections || []).map((s: any, i: number) => <div key={i}>{sec(`extra-${i}`, s, `pages.about.extraSections.${i}`, `pages.about.extraSections.${i}`)}</div>)}
+      {(p.extraSections || []).map((s: any, i: number) => <div key={i}>{sec(`extra-${i}`, s, `pages.about.extraSections.${i}`, `pages.about.extraSections.${i}`)}
+        <section className="blk article-sec"><div className="wrap"><ArticleBlocks basePath={`pages.about.extraSections.${i}.blocks`} blocks={s.blocks || []} /></div></section></div>)}
       <div className="wrap"><button type="button" className="visual-add-btn" data-add="about-section">＋ 新增段落（標題＋照片＋說明）</button></div>
     </Shell>
   );
@@ -274,7 +323,15 @@ export function PartnersPage({ bare = false }: { bare?: boolean } = {}) {
 }
 
 export function NewsPage({ bare = false }: { bare?: boolean } = {}) {
+  return <Suspense fallback={null}><NewsInner bare={bare} /></Suspense>;
+}
+function NewsInner({ bare = false }: { bare?: boolean } = {}) {
   const { c } = useContent(); const p = c.pages.news;
+  const nid = useSearchParams().get("id");
+  if (nid) {
+    const ni = (c.news || []).findIndex((n: any) => String(n.id) === nid);
+    if (ni >= 0) return <NewsArticleView ni={ni} bare={bare} />;
+  }
   const [cat, setCat] = useState("all");
   const list = c.news.map((n: any, ni: number) => ({ n, ni })).filter(({ n }: any) => cat === "all" || n.cat === cat);
   return (
@@ -290,9 +347,10 @@ export function NewsPage({ bare = false }: { bare?: boolean } = {}) {
         <button type="button" className="visual-add-btn big" data-add="news">＋ 新增消息（照片＋標題＋內文）</button>
         <div className="news-grid">{list.map(({ n, ni }: any) => (
           <article className="ncard" key={n.id}>
-            {n.img ? <img data-edit-img={`news.${ni}.img`} src={imgSrc(n.img)} alt="最新消息示意圖" loading="lazy" /> : <EmptyImg path={`news.${ni}.img`} />}
-            <h3 data-edit-text={`news.${ni}.title`}>{n.title}</h3><div className="date" data-edit-text={`news.${ni}.date`}>{n.date}</div>
-            {n.body ? <p data-edit-text={`news.${ni}.body`} style={{ color: "#556", lineHeight: 1.8 }}>{n.body}</p> : <p data-edit-text={`news.${ni}.body`} className="edit-text-empty">＋ 點我加內文</p>}
+            <Link href={`/news/?id=${n.id}`}>{n.img ? <img data-edit-img={`news.${ni}.img`} src={imgSrc(n.img)} alt="最新消息示意圖" loading="lazy" /> : <EmptyImg path={`news.${ni}.img`} />}</Link>
+            <h3><Link href={`/news/?id=${n.id}`}><span data-edit-text={`news.${ni}.title`}>{n.title}</span></Link></h3><div className="date" data-edit-text={`news.${ni}.date`}>{n.date}</div>
+            {n.body ? <p data-edit-text={`news.${ni}.body`} style={{ color: "#556", lineHeight: 1.8 }}>{n.body}</p> : <p data-edit-text={`news.${ni}.body`} className="edit-text-empty">＋ 點我加摘要（顯示在列表；完整文章在下方選這則消息編輯）</p>}
+            <p><Link className="readmore" href={`/news/?id=${n.id}`}><span data-edit-text="ui.readMore">{c.ui.readMore}</span> <i>›</i></Link></p>
             <button type="button" className="visual-del-btn" data-del={`news.${ni}`}>刪除這則消息</button>
           </article>))}</div>
         <div id="recruit" style={{ marginTop: 36 }}>
@@ -304,6 +362,41 @@ export function NewsPage({ bare = false }: { bare?: boolean } = {}) {
             : <p className="edit-text-empty" data-edit-text="pages.news.recruit.btn">＋ 招募按鈕文字：{p.recruit?.btn}（按下面「設定」填連結後，按鈕才會出現在前台；點我改按鈕文字）</p>}
           <SetLinkBtn path="pages.news.recruit" hrefKey="url" nameKey="btn" label="設定招募按鈕連到哪" />
         </div>
+      </div></section>
+    </Shell>
+  );
+}
+
+export function NewsArticleView({ ni, bare = false }: { ni: number; bare?: boolean }) {
+  const { c } = useContent(); const p = c.pages.news;
+  const n = (c.news || [])[ni];
+  if (!n) return null;
+  return (
+    <Shell en={p.bannerEn} title={n.title} img={p.bannerImg} pageKey="news" titlePath={`news.${ni}.title`} bare={bare}>
+      <section className="blk article-sec"><div className="wrap">
+        {((n.mode || "article") === "leftright" || n.mode === "rightleft") ? (
+          <div className={`leftright${n.mode === "rightleft" ? " reverse" : ""}`}>
+            <div>{n.img ? <img data-edit-img={`news.${ni}.img`} src={imgSrc(n.img)} alt={n.title} /> : <EmptyImg path={`news.${ni}.img`} />}</div>
+            <div>
+              <h2 className="article-h2" data-edit-text={`news.${ni}.title`}>{n.title}</h2>
+              <div className="date article-date" data-edit-text={`news.${ni}.date`}>{n.date}</div>
+              <p className="article-p" data-edit-text={`news.${ni}.body`} dangerouslySetInnerHTML={rich(n.body || "")} />
+            </div>
+          </div>
+        ) : (n.mode || "article") === "simple" ? (
+          <div className="article">
+            <div className="date article-date" data-edit-text={`news.${ni}.date`}>{n.date}</div>
+            {n.img ? <figure className="article-fig"><img data-edit-img={`news.${ni}.img`} src={imgSrc(n.img)} alt={n.title} /></figure> : <EmptyImg path={`news.${ni}.img`} />}
+            <p className="article-p" data-edit-text={`news.${ni}.body`} dangerouslySetInnerHTML={rich(n.body || "")} />
+          </div>
+        ) : (<>
+          <div className="article">
+            <div className="date article-date" data-edit-text={`news.${ni}.date`}>{n.date}</div>
+            {n.img ? <figure className="article-fig"><img data-edit-img={`news.${ni}.img`} src={imgSrc(n.img)} alt={n.title} /></figure> : <EmptyImg path={`news.${ni}.img`} />}
+          </div>
+          <ArticleBlocks basePath={`news.${ni}.blocks`} blocks={n.blocks || []} />
+        </>)}
+        <p className="article-back"><Link href="/news/">← 回最新消息列表</Link></p>
       </div></section>
     </Shell>
   );
@@ -340,19 +433,24 @@ export function CustomPageView({ pi, bare = false }: { pi: number; bare?: boolea
   if (!page) return null;
   return (
     <Shell en={page.en || "Page"} title={page.title} img={page.bannerImg} imgPath={`customPages.${pi}.bannerImg`} enPath={`customPages.${pi}.en`} titlePath={`customPages.${pi}.title`} bare={bare}>
-      <section className="blk"><div className="wrap">
-        {page.img ? <img data-edit-img={`customPages.${pi}.img`} src={imgSrc(page.img)} alt={page.title} style={{ maxWidth: 760, width: "100%", marginBottom: 18 }} /> : <EmptyImg path={`customPages.${pi}.img`} />}
-        <p data-edit-text={`customPages.${pi}.intro`} style={{ lineHeight: 1.9, color: "#445" }}>{page.intro}</p>
-        {(page.sections || []).map((s: any, i: number) => (
-          <div key={i} id={s.id || undefined} style={{ marginTop: 30 }}>
-            <h2 className="sec" data-edit-text={`customPages.${pi}.sections.${i}.title`}>{s.title}</h2>
-            {s.img ? <img data-edit-img={`customPages.${pi}.sections.${i}.img`} src={imgSrc(s.img)} alt={s.title} style={{ maxWidth: 720, width: "100%", margin: "12px 0" }} /> : <EmptyImg path={`customPages.${pi}.sections.${i}.img`} />}
-            <p data-edit-text={`customPages.${pi}.sections.${i}.text`} style={{ lineHeight: 1.9, color: "#445" }}>{s.text}</p>
-            {s.href ? <p><Link className="btn" href={routeHref(s.href)} {...extProps(s.href)}><span data-edit-text={`customPages.${pi}.sections.${i}.btn`}>{s.btn || "了解更多"}</span></Link></p> : null}
-            <SetLinkBtn path={`customPages.${pi}.sections.${i}`} nameKey="btn" label="設定這段的按鈕連到哪（沒設定就不顯示按鈕）" />
-            <button type="button" className="visual-del-btn" data-del={`customPages.${pi}.sections.${i}`}>刪除這個段落</button>
-          </div>))}
-        <button type="button" className="visual-add-btn big" data-add-custom-section={pi}>＋ 新增段落（標題＋照片＋說明）</button>
+      <section className="blk article-sec"><div className="wrap">
+        {((page.mode || "article") === "leftright" || page.mode === "rightleft") ? (
+          <div className={`leftright${page.mode === "rightleft" ? " reverse" : ""}`}>
+            <div>{page.img ? <img data-edit-img={`customPages.${pi}.img`} src={imgSrc(page.img)} alt={page.title} /> : <EmptyImg path={`customPages.${pi}.img`} />}</div>
+            <div>
+              {page.sideTitle ? <h2 className="article-h2" data-edit-text={`customPages.${pi}.sideTitle`}>{page.sideTitle}</h2>
+                : <h2 className="article-h2 edit-text-empty" data-edit-text={`customPages.${pi}.sideTitle`}>＋ 點我加標題</h2>}
+              <p className="article-p" data-edit-text={`customPages.${pi}.intro`} dangerouslySetInnerHTML={rich(page.intro || "")} />
+            </div>
+          </div>
+        ) : (page.mode || "article") === "simple" ? (
+          <div className="article">
+            {page.img ? <figure className="article-fig"><img data-edit-img={`customPages.${pi}.img`} src={imgSrc(page.img)} alt={page.title} /></figure> : <EmptyImg path={`customPages.${pi}.img`} />}
+            <p className="article-p" data-edit-text={`customPages.${pi}.intro`} dangerouslySetInnerHTML={rich(page.intro || "")} />
+          </div>
+        ) : (
+          <ArticleBlocks basePath={`customPages.${pi}.blocks`} blocks={page.blocks || []} />
+        )}
       </div></section>
     </Shell>
   );

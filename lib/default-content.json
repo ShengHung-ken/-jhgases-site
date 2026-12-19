@@ -480,7 +480,9 @@
    "title": "（範例佔位）公司消息標題，正式版由原站匯出補齊",
    "date": "範例佔位・正式版補上日期與內文",
    "img": "/img/banner-molecules.jpg",
-   "body": ""
+   "body": "",
+   "blocks": [],
+   "mode": "article"
   },
   {
    "id": 2,
@@ -488,7 +490,9 @@
    "title": "（範例佔位）產業消息標題，正式版由原站匯出補齊",
    "date": "範例佔位・正式版補上日期與內文",
    "img": "/img/customization.jpg",
-   "body": ""
+   "body": "",
+   "blocks": [],
+   "mode": "article"
   },
   {
    "id": 3,
@@ -496,7 +500,9 @@
    "title": "（範例佔位）最新消息標題，正式版由原站匯出補齊",
    "date": "範例佔位・正式版補上日期與內文",
    "img": "/img/n2o-large.jpg",
-   "body": ""
+   "body": "",
+   "blocks": [],
+   "mode": "article"
   }
  ],
  "pages": {

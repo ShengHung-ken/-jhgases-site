@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ContentProvider, DEFAULT_CONTENT, deepMerge } from "@/lib/content";
-import { HomePage, AboutPage, ProductsPage, ProductDetail, ServicesPage, PartnersPage, NewsPage, ContactPage, CustomPageView } from "@/components/pages";
+import { ContentProvider, DEFAULT_CONTENT, deepMerge, migrateContent } from "@/lib/content";
+import { HomePage, AboutPage, ProductsPage, ProductDetail, ServicesPage, PartnersPage, NewsPage, NewsArticleView, ContactPage, CustomPageView } from "@/components/pages";
 import { Header, Footer, Locations } from "@/components/chrome";
 import { getSupabaseClient, imgSrc } from "@/lib/supabase";
 
@@ -25,8 +25,8 @@ const LABELS: Record<string, string> = {
   children: "下拉項目", en: "英文小標", sub: "副標", icon: "圖示", id: "代號（英文，勿隨意改）",
   cat: "所屬分類", specs: "規格表", a: "欄位一", b: "欄位二", c: "欄位三", date: "日期", body: "內文",
   addr: "地址", phone: "電話", email: "信箱", fax: "傳真", hours: "營業時間", copyright: "版權文字",
-  kicker: "小標", en1: "英文第一行", en2: "英文第二行", heroImg: "首頁大圖", intro: "介紹",
-  sections: "段落", items: "項目", words: "文字", note: "備註標籤", placeholder: "佔位文字",
+  kicker: "小標", en1: "英文第一行", en2: "英文第二行", heroImg: "首頁大圖", intro: "說明文字",
+  sections: "舊段落（已轉文章區塊）", blocks: "文章區塊", caption: "圖片說明", sideTitle: "標題（左圖右文／右圖左文）", items: "項目", words: "文字", note: "備註標籤", placeholder: "佔位文字",
   bannerEn: "橫幅英文", bannerTitle: "橫幅標題", bannerImg: "橫幅背景圖（清空還原預設圖）", mapImg: "地圖圖片（清空還原預設圖）", logoImg: "Logo 圖片（清空還原文字字標）", bgImg: "區塊底圖（清空還原黑底）", iconImg: "小圖示圖片（清空還原原本圖示）", footerBgImg: "頁尾底圖（清空還原預設）", svcbar: "黑底服務列", cta: "聯絡我們橫幅", logo: "Logo 文字", logoSub: "Logo 小字", timeline: "沿革", year: "年份", logos: "標誌",
   type: "類型", warn: "警示文字", tag: "標籤", menu: "選單項目", customPages: "自訂頁面", categories: "產品分類", products: "產品列表", services: "服務列表", news: "消息列表", locations: "據點列表", company: "公司資訊", hero: "首頁大圖文字", home: "首頁各區塊", certificates: "ISO 證書", pages: "頁面", about: "關於京和頁", partners: "合作實績頁", contact: "聯絡我們頁", n2oPage: "產品詳細頁", ui: "介面文字", seo: "搜尋顯示", heroI18n: "三語標題", languages: "語系清單", url: "連結網址", noteLink: "備註連結文字", noteEnd: "備註結尾", backBtn: "回產品資訊按鈕",
   adminLinkText: "網站管理連結文字", addInquiryBtn: "加入詢價按鈕", backHomeText: "回首頁文字", readMore: "Read More 文字",
@@ -43,8 +43,8 @@ const LABELS: Record<string, string> = {
 };
 const label = (k: string) => LABELS[k] || k;
 // 代號等技術欄位是程式內部對應用的，不顯示給管理者，避免誤改（資料仍保留）
-const HIDDEN_KEYS = new Set(["id", "key", "type", "formNote", "formMode", "formEmail", "formLink", "formNotifyEmail", "note", "timelineNote", "placeholder", "tag", "longDesc", "detail", "tags", "specNote"]);
-const HIDDEN_PATHS = [/^ui\.adminLink$/, /^pages\.about\.join\.(btn|cards)$/, /^pages\.partners\.logos\.\d+\.sub$/, /^pages\.news\.recruit\.en$/];
+const HIDDEN_KEYS = new Set(["id", "key", "type", "mode", "formNote", "formMode", "formEmail", "formLink", "formNotifyEmail", "note", "timelineNote", "placeholder", "tag", "longDesc", "detail", "tags", "specNote"]);
+const HIDDEN_PATHS = [/^customPages\.\d+\.sections$/, /^ui\.adminLink$/, /^pages\.about\.join\.(btn|cards)$/, /^pages\.partners\.logos\.\d+\.sub$/, /^pages\.news\.recruit\.en$/];
 const isHidden = (path: string, k: string) => HIDDEN_KEYS.has(k) || HIDDEN_PATHS.some((r) => r.test(path));
 const isImg = (k: string, v: any) => k === "img" || k === "heroImg" || k === "bannerImg" || k === "mapImg" || k === "logoImg" || k === "bgImg" || k === "iconImg" || k === "footerBgImg" || (typeof v === "string" && v.startsWith("/img/"));
 
@@ -106,8 +106,9 @@ export default function AdminPage() {
   const [inbox, setInbox] = useState<any[]>([]);
   const [editing, setEditing] = useState<{ path: string; value: string } | null>(null);
   const [imgAction, setImgAction] = useState<string | null>(null);
-  const [linkSet, setLinkSet] = useState<{ path: string; name: string; mode: string; target: string; url: string; err: string; hrefKey: string; nameKey: string } | null>(null);
+  const [linkSet, setLinkSet] = useState<{ path: string; name: string; mode: string; target: string; url: string; err: string; hrefKey: string; nameKey: string; pageMode: string } | null>(null);
   const [detailSlug, setDetailSlug] = useState("n2o");
+  const [newsIdx, setNewsIdx] = useState(0);
   const fileRef = useRef<HTMLInputElement>(null);
   const imgPathRef = useRef<string>("");
 
@@ -118,7 +119,7 @@ export default function AdminPage() {
         setDemo(true); setAuthed(true);
         let local = null;
         try { local = localStorage.getItem("jhs_content_demo"); } catch {}
-        setContent(local ? deepMerge(DEFAULT_CONTENT, JSON.parse(local)) : structuredClone(DEFAULT_CONTENT));
+        setContent(migrateContent(local ? deepMerge(DEFAULT_CONTENT, JSON.parse(local)) : structuredClone(DEFAULT_CONTENT)));
         try { setInbox(JSON.parse(localStorage.getItem("jhs_inquiries_demo") || "[]")); } catch {}
         return;
       }
@@ -126,7 +127,7 @@ export default function AdminPage() {
       if (!user) { setAuthed(false); return; }
       setAuthed(true);
       const { data } = await sb.from("jhs_site_content").select("content").eq("id", 1).maybeSingle();
-      setContent(data?.content ? deepMerge(DEFAULT_CONTENT, data.content) : structuredClone(DEFAULT_CONTENT));
+      setContent(migrateContent(data?.content ? deepMerge(DEFAULT_CONTENT, data.content) : structuredClone(DEFAULT_CONTENT)));
       const { data: rows } = await sb.from("jhs_inquiries").select("*").order("created_at", { ascending: false }).limit(100);
       setInbox(rows || []);
     })();
@@ -163,6 +164,12 @@ export default function AdminPage() {
   }
 
   // ---- 視覺編輯：點照片換照片、點文字改文字、＋新增大項目 ----
+
+  function newCustomPage(id: string, title: string, mode: string) {
+    return { id, title, en: "Page", bannerImg: "", mode, img: "", sideTitle: "標題，點我修改",
+      intro: "說明文字，點我修改。可以寫這頁要介紹的內容。",
+      blocks: [{ type: "h2", text: "文章標題，點我修改" }, { type: "p", text: "這是新頁面的第一段，點文字就能改，點照片就能換照片。下面按「＋ 新增區塊」可以加小標題、段落、圖片、清單，寫成一整篇文章。" }] };
+  }
   function addItem(kind: string, arg?: string) {
     const uid = (p: string) => `${p}-${Date.now().toString(36)}`;
     setContent((prev: any) => {
@@ -170,27 +177,60 @@ export default function AdminPage() {
       if (kind === "category") next.categories = [...next.categories, { id: uid("cat"), name: "新產品分類", en: "New Category", sub: "分類說明，點我修改", img: "", on: true }];
       else if (kind === "product") next.products = [...next.products, { id: uid("prod"), cat: arg, name: "新產品", desc: "產品說明，點我修改", img: "", on: true, warn: "", specs: [] }];
       else if (kind === "service") next.services = [...next.services, { id: uid("svc"), icon: "🛠", name: "新服務項目", desc: "服務說明，點我修改", img: "" }];
-      else if (kind === "news") next.news = [{ id: Date.now(), cat: "company", title: "新消息標題", date: new Date().toISOString().slice(0, 10), img: "", body: "消息內文，點我修改" }, ...next.news];
-      else if (kind === "about-section") next.pages.about.extraSections = [...(next.pages.about.extraSections || []), { en: "Section", title: "新段落標題", img: "", text: "段落說明，點我修改" }];
+      else if (kind === "news") next.news = [{ id: Date.now(), cat: "company", title: "新消息標題", date: new Date().toISOString().slice(0, 10), img: "", body: "消息摘要，點我修改", mode: "article", blocks: [{ type: "p", text: "文章第一段，點我修改。下面可以新增標題、段落、圖片、清單，寫成一整篇文章。" }] }, ...next.news];
+      else if (kind === "about-section") next.pages.about.extraSections = [...(next.pages.about.extraSections || []), { en: "Section", title: "新段落標題", img: "", text: "段落說明，點我修改", blocks: [] }];
       else if (kind === "partner-logo") next.pages.partners.logos = [...(next.pages.partners.logos || []), { name: "新客戶", img: "" }];
       else if (kind === "location") next.locations = [...next.locations, { name: "新據點", address: "地址，點我修改", phone: "", email: "" }];
-      else if (kind === "menu-category") { const id = uid("page"); next.customPages = [...(next.customPages || []), { id, title: "新分類", en: "Page", bannerImg: "", intro: "這是新分類頁面，點文字就能改。", img: "", sections: [{ title: "段落標題", text: "段落內容，點我修改", img: "" }] }]; next.menu = [...next.menu, { id, key: id, name: "新分類", href: `page.html?id=${id}`, type: "custom", on: true, children: [] }]; }
+      else if (kind === "menu-category") { const id = uid("page"); next.customPages = [...(next.customPages || []), newCustomPage(id, "新分類", arg || "article")]; next.menu = [...next.menu, { id, key: id, name: "新分類", href: `page.html?id=${id}`, type: "custom", on: true, children: [] }]; }
       else if (kind === "dropdown") { const mi = Number(arg); next.menu[mi].children = [...(next.menu[mi].children || []), { name: "新下拉項目", href: next.menu[mi].href || "index.html" }]; }
       else if (kind === "certificate") next.certificates.items = [...(next.certificates.items || []), { name: "新證書名稱", sub: "證書說明，點我修改", img: "" }];
       else if (kind === "timeline") next.pages.about.timeline = [...(next.pages.about.timeline || []), { year: "年份", text: "沿革說明，點我修改" }];
       else if (kind === "svcbar-item") next.home.svcbar.items = [...next.home.svcbar.items, { icon: "🛠", text: "新小項目，點我修改", iconImg: "" }];
       else if (kind === "safety-word") next.home.safety.words = [...next.home.safety.words, "新字"];
       else if (kind === "spec") { const xi = Number(arg); next.products[xi].specs = [...(next.products[xi].specs || []), ["規格，點我修改", "包裝，點我修改", "備註，點我修改"]]; }
-      else if (kind === "custom-section") { const pi = Number(arg); next.customPages[pi].sections = [...(next.customPages[pi].sections || []), { title: "新段落標題", img: "", text: "段落說明，點我修改" }]; }
       return next;
     });
     setDirty(true); setSaved("");
+  }
+
+  const BLOCK_SAMPLE: Record<string, any> = {
+    h2: { type: "h2", text: "大標題，點我修改" },
+    h3: { type: "h3", text: "小標題，點我修改" },
+    p: { type: "p", text: "段落文字，點我修改。可以寫一整段，換行也會保留。" },
+    img: { type: "img", img: "", caption: "" },
+    list: { type: "list", items: ["清單項目一，點我修改", "清單項目二，點我修改"] },
+    button: { type: "button", btn: "按鈕文字", href: "" },
+  };
+  function addBlock(basePath: string, type: string) {
+    setContent((prev: any) => {
+      const next = structuredClone(prev);
+      const ks = basePath.split("."); let cur = next;
+      ks.slice(0, -1).forEach((k) => (cur = cur[k]));
+      const last = ks[ks.length - 1];
+      if (!Array.isArray(cur[last])) cur[last] = [];
+      cur[last] = [...cur[last], structuredClone(BLOCK_SAMPLE[type] || BLOCK_SAMPLE.p)];
+      return next;
+    });
+    setDirty(true); setSaved("");
+  }
+  function moveBlock(path: string, dir: number) {
+    const ks = path.split("."); const idx = Number(ks[ks.length - 1]);
+    const arrPath = ks.slice(0, -1).join(".");
+    const arr = getPath(content, arrPath) || [];
+    const j = idx + dir;
+    if (j < 0 || j >= arr.length) return;
+    const nextArr = [...arr]; [nextArr[idx], nextArr[j]] = [nextArr[j], nextArr[idx]];
+    update(arrPath, nextArr);
+  }
+  function addListItem(blockPath: string) {
+    const items = getPath(content, `${blockPath}.items`) || [];
+    update(`${blockPath}.items`, [...items, "新清單項目，點我修改"]);
   }
   function deleteItem(path: string) {
     const ks = path.split("."); const idx = Number(ks[ks.length - 1]);
     const arrPath = ks.slice(0, -1).join(".");
     const item = getPath(content, path);
-    const name = item?.name || item?.title || item?.text || (typeof item === "string" ? item : `第 ${idx + 1} 項`);
+    const name = item?.name || item?.title || item?.text || item?.btn || (item?.type === "img" ? "圖片區塊" : item?.type === "list" ? "清單區塊" : undefined) || (typeof item === "string" ? item : `第 ${idx + 1} 項`);
     let msg = `確定刪除「${name}」整個項目？標題、說明和照片會一起刪掉。只想刪照片請點照片選「刪除照片」。`;
     if (/^menu\.\d+$/.test(path)) {
       const kids = (item?.children || []).length;
@@ -222,7 +262,7 @@ export default function AdminPage() {
     const isExt = /^https?:\/\//.test(href);
     const isCustom = href.startsWith("page.html?id=");
     setLinkSet({ path, name: item[nameKey] || "", mode: isExt ? "external" : isCustom ? "custom" : "internal",
-      target: isExt ? "index.html" : href || "index.html", url: isExt ? href : "", err: "", hrefKey, nameKey });
+      target: isExt ? "index.html" : href || "index.html", url: isExt ? href : "", err: "", hrefKey, nameKey, pageMode: "article" });
   }
   function scrollToCustomPage(pageId: string) {
     setTimeout(() => document.getElementById(`custom-edit-${pageId}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
@@ -249,7 +289,7 @@ export default function AdminPage() {
     const title = linkSet.name.trim() || "新頁面";
     setContent((prev: any) => {
       const next = structuredClone(prev);
-      next.customPages = [...(next.customPages || []), { id, title, en: "Page", bannerImg: "", intro: "這是新頁面，點文字就能改，點照片就能換照片。", img: "", sections: [{ title: "段落標題", text: "段落內容，點我修改", img: "" }] }];
+      next.customPages = [...(next.customPages || []), newCustomPage(id, title, linkSet.pageMode || "article")];
       const item = getPath(next, linkSet.path);
       if (item) { item[linkSet.hrefKey] = `page.html?id=${id}`; if (linkSet.nameKey === "name" && title) item.name = title; if (/^menu\.\d+$/.test(linkSet.path)) item.type = "custom"; }
       return next;
@@ -261,16 +301,21 @@ export default function AdminPage() {
     const t = e.target as HTMLElement;
     const setBtn = t.closest("[data-link-setting]") as HTMLElement | null;
     if (setBtn?.dataset.linkSetting) { e.preventDefault(); e.stopPropagation(); openLinkSetting(setBtn.dataset.linkSetting, setBtn.dataset.linkHrefKey || "href", setBtn.dataset.linkNameKey || "name", setBtn.dataset.linkDefault || ""); return; }
+    const addBlockBtn = t.closest("[data-add-block]") as HTMLElement | null;
+    if (addBlockBtn?.dataset.addBlock) { e.preventDefault(); e.stopPropagation(); const [bp, bt] = addBlockBtn.dataset.addBlock.split("|"); addBlock(bp, bt); return; }
+    const moveBtn = t.closest("[data-block-move]") as HTMLElement | null;
+    if (moveBtn?.dataset.blockMove) { e.preventDefault(); e.stopPropagation(); const [bp, dir] = moveBtn.dataset.blockMove.split("|"); moveBlock(bp, Number(dir)); return; }
+    const addListBtn = t.closest("[data-add-list-item]") as HTMLElement | null;
+    if (addListBtn?.dataset.addListItem) { e.preventDefault(); e.stopPropagation(); addListItem(addListBtn.dataset.addListItem); return; }
     const delBtn = t.closest("[data-del]") as HTMLElement | null;
     if (delBtn?.dataset.del) { e.preventDefault(); e.stopPropagation(); deleteItem(delBtn.dataset.del); return; }
-    const addBtn = t.closest("[data-add],[data-add-product],[data-add-custom-section],[data-add-dropdown],[data-add-spec]") as HTMLElement | null;
+    const addBtn = t.closest("[data-add],[data-add-product],[data-add-dropdown],[data-add-spec]") as HTMLElement | null;
     if (addBtn) {
       e.preventDefault(); e.stopPropagation();
       if (addBtn.dataset.addSpec !== undefined) addItem("spec", addBtn.dataset.addSpec);
       else if (addBtn.dataset.addProduct) addItem("product", addBtn.dataset.addProduct);
       else if (addBtn.dataset.addDropdown !== undefined) addItem("dropdown", addBtn.dataset.addDropdown);
-      else if (addBtn.dataset.addCustomSection !== undefined) addItem("custom-section", addBtn.dataset.addCustomSection);
-      else addItem(addBtn.dataset.add || "");
+      else addItem(addBtn.dataset.add || "", addBtn.dataset.addArg || undefined);
       return;
     }
     const textEl = t.closest("[data-edit-text]") as HTMLElement | null;
@@ -283,7 +328,7 @@ export default function AdminPage() {
     if (t.closest("input,textarea,select,label")) return; // 表單欄位照常點，不誤觸頁尾底圖
     const btn0 = t.closest("button");
     if (btn0) { // 按鈕不誤觸外層區塊換圖；只放行證書切換、據點展開、消息篩選
-      if (!btn0.closest(".iso-arr,.loc-panel,.row-btns")) { e.preventDefault(); e.stopPropagation(); }
+      if (!btn0.closest(".iso-arr,.loc-panel,.row-btns,.mode-row")) { e.preventDefault(); e.stopPropagation(); }
       return;
     }
     const imgEl = t.closest("[data-edit-img]") as HTMLElement | null;
@@ -298,9 +343,18 @@ export default function AdminPage() {
     if (t.closest("a")) { e.preventDefault(); return; }
   }
   const VISUAL: Record<string, any> = {
-    menu: <><Header /><div className="wrap" style={{ padding: "18px 20px" }}><button type="button" className="visual-add-btn big" data-add="menu-category">＋ 新增選單分類（自動建新頁面）</button><p style={{ color: "#667" }}>選單名稱點了就能改；每個分類底下平鋪它的下拉項目，點名稱改字、按「設定」決定點下去連到哪裡（站內頁面／自己建新頁面／外部網站）、按「＋ 新增下拉項目」新增。分類本身點下去連到哪，用分類底下的「設定這個分類連到哪」。Logo 點了換圖片，Logo 文字在下方「Logo 文字」欄位改。每個分類底下有「刪除這個分類」、下拉項目旁有「刪除」；排序在下方進階完整欄位。</p></div>
+    menu: <><Header /><div className="wrap" style={{ padding: "18px 20px" }}><div className="mode-row" style={{ padding: 0 }}><span>＋ 新增選單分類（自動建新頁面），選版型：</span>
+          <button type="button" data-add="menu-category" data-add-arg="article">寫文章</button>
+          <button type="button" data-add="menu-category" data-add-arg="simple">圖片＋說明</button>
+          <button type="button" data-add="menu-category" data-add-arg="leftright">左圖右文</button>
+          <button type="button" data-add="menu-category" data-add-arg="rightleft">右圖左文</button></div><p style={{ color: "#667" }}>選單名稱點了就能改；每個分類底下平鋪它的下拉項目，點名稱改字、按「設定」決定點下去連到哪裡（站內頁面／自己建新頁面／外部網站）、按「＋ 新增下拉項目」新增。分類本身點下去連到哪，用分類底下的「設定這個分類連到哪」。Logo 點了換圖片，Logo 文字在下方「Logo 文字」欄位改。每個分類底下有「刪除這個分類」、下拉項目旁有「刪除」；排序在下方進階完整欄位。</p></div>
       {(content?.customPages || []).map((cp: any, pi: number) => (
-        <div key={cp.id || pi} id={`custom-edit-${cp.id}`}><h3 style={{ padding: "10px 20px 0" }}>自訂頁面：{cp.title}（前台同款，點照片／文字直接改）</h3><CustomPageView pi={pi} bare /></div>))}</>,
+        <div key={cp.id || pi} id={`custom-edit-${cp.id}`}><h3 style={{ padding: "10px 20px 0" }}>自訂頁面：{cp.title}（前台同款，點照片／文字直接改）</h3>
+          <div className="mode-row"><span>版型：</span>
+            {[["article", "寫文章"], ["simple", "圖片＋說明"], ["leftright", "左圖右文"], ["rightleft", "右圖左文"]].map(([m, label]) => (
+              <button key={m} type="button" className={(cp.mode || "article") === m ? "on" : ""} onClick={() => update(`customPages.${pi}.mode`, m)}>{label}</button>))}
+            <span style={{ fontWeight: 400, color: "#667" }}>切換版型不會刪掉已填的內容，切回來還在。</span></div>
+          <CustomPageView pi={pi} bare /></div>))}</>,
     home: <HomePage bare />,
     products: <><ProductsPage bare />
       <div className="wrap" style={{ padding: "18px 20px" }}><h3>產品詳細頁（客人點產品進去看到的頁面）</h3>
@@ -310,7 +364,19 @@ export default function AdminPage() {
         <p style={{ color: "#667" }}>下面就是該產品的詳細頁，標題、照片、說明、警示、規格表、按鈕都能點著改。</p></div>
       <ProductDetail slug={detailSlug} bare /></>,
     services: <ServicesPage bare />,
-    about: <AboutPage bare />, partners: <PartnersPage bare />, news: <NewsPage bare />,
+    about: <AboutPage bare />, partners: <PartnersPage bare />,
+    news: <><NewsPage bare />
+      <div className="wrap" style={{ padding: "18px 20px" }}><h3>消息文章內文（客人點消息標題進去看到的整篇文章）</h3>
+        <label>選消息：<select value={Math.min(newsIdx, Math.max(0, (content?.news || []).length - 1))} onChange={(e) => setNewsIdx(Number(e.target.value))}>
+          {(content?.news || []).map((n: any, i: number) => <option key={n.id} value={i}>{n.title}</option>)}
+        </select></label>
+        <p style={{ color: "#667" }}>下面就是這則消息的文章頁：標題、日期、主圖點著改，內文用「＋ 新增區塊」加標題、段落、圖片、清單，寫成一整篇文章。</p>
+        <div className="mode-row" style={{ padding: "4px 0" }}><span>版型：</span>
+          {[["article", "寫文章"], ["simple", "圖片＋說明"], ["leftright", "左圖右文"], ["rightleft", "右圖左文"]].map(([m, label]) => (
+            <button key={m} type="button" className={(((content?.news || [])[Math.min(newsIdx, Math.max(0, (content?.news || []).length - 1))]?.mode) || "article") === m ? "on" : ""}
+              onClick={() => update(`news.${Math.min(newsIdx, content.news.length - 1)}.mode`, m)}>{label}</button>))}
+          <span style={{ fontWeight: 400, color: "#667" }}>切換版型不會刪掉已填的內容。</span></div></div>
+      {(content?.news || []).length > 0 && <NewsArticleView ni={Math.min(newsIdx, content.news.length - 1)} bare />}</>,
     contact: <><ContactPage bare /><Footer /></>, locations: <Locations />,
   };
 
@@ -503,7 +569,11 @@ export default function AdminPage() {
                 </div>
               ) : (
                 <div>
-                  <p style={{ color: "#445", lineHeight: 1.8 }}>按下面按鈕會自動建立一個新頁面（用上面的名稱當標題），並直接跳到編輯區讓你改標題、段落和照片。記得最後按「儲存」。</p>
+                  <p style={{ color: "#445", lineHeight: 1.8 }}>先選版型，按下面按鈕會自動建立一個新頁面（用上面的名稱當標題），並直接跳到編輯區讓你改內容。記得最後按「儲存」。</p>
+                  <div className="mode-row" style={{ padding: "4px 0 12px" }}><span>版型：</span>
+                    {[["article", "寫文章"], ["simple", "圖片＋說明"], ["leftright", "左圖右文"], ["rightleft", "右圖左文"]].map(([m, label]) => (
+                      <button key={m} type="button" className={linkSet.pageMode === m ? "on" : ""} onClick={() => setLinkSet({ ...linkSet, pageMode: m })}>{label}</button>))}
+                  </div>
                   <button type="button" className="big-save" onClick={createCustomForLink}>建立新頁面並編輯內容</button>
                 </div>
               )

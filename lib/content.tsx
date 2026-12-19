@@ -19,6 +19,37 @@ function deepMerge(base: any, over: any): any {
 }
 export { deepMerge };
 
+// 文章區塊遷移：舊自訂頁（img+intro+sections）與舊消息（body）自動轉成 blocks，內容不遺失。
+// blocks 已存在（包含空陣列＝使用者刪光）就不再轉，避免刪掉的內容復活。
+export function legacyToBlocks(page: any): any[] {
+  const blocks: any[] = [];
+  if (page?.img) blocks.push({ type: "img", img: page.img, caption: "" });
+  if (page?.intro) blocks.push({ type: "p", text: page.intro });
+  for (const sec of page?.sections || []) {
+    if (sec.title) blocks.push({ type: "h2", text: sec.title });
+    if (sec.img) blocks.push({ type: "img", img: sec.img, caption: "" });
+    if (sec.text) blocks.push({ type: "p", text: sec.text });
+    if (sec.href) blocks.push({ type: "button", btn: sec.btn || "了解更多", href: sec.href });
+  }
+  return blocks;
+}
+export function migrateContent(c: any): any {
+  if (!c || typeof c !== "object") return c;
+  for (const page of c.customPages || []) if (page) {
+    if (page.blocks === undefined) page.blocks = legacyToBlocks(page);
+    if (!page.mode) page.mode = (page.sections || []).length ? "article" : "simple";
+    if (page.sideTitle === undefined) page.sideTitle = page.sections?.[0]?.title || "";
+    if (page.intro === undefined) page.intro = "";
+    if (page.img === undefined) page.img = "";
+  }
+  for (const n of c.news || []) if (n) {
+    if (n.blocks === undefined) n.blocks = n.body ? [{ type: "p", text: n.body }] : [];
+    if (!n.mode) n.mode = "article";
+  }
+  for (const sec of c.pages?.about?.extraSections || []) if (sec && sec.blocks === undefined) sec.blocks = [];
+  return c;
+}
+
 export function ContentProvider({ children, override }: { children: ReactNode; override?: Content }) {
   const [state, setState] = useState<{ c: Content; source: string }>({ c: DEFAULT_CONTENT, source: "default" });
   const [lang, setLangState] = useState("zh-tw");
@@ -31,14 +62,14 @@ export function ContentProvider({ children, override }: { children: ReactNode; o
       if (sb) {
         const { data, error } = await sb.from("jhs_site_content").select("content").eq("id", 1).maybeSingle();
         if (!error && data?.content) {
-          setState({ c: deepMerge(DEFAULT_CONTENT, data.content), source: "supabase" });
+          setState({ c: migrateContent(deepMerge(DEFAULT_CONTENT, data.content)), source: "supabase" });
           return;
         }
       }
       // 未接 Supabase（本機預覽）：讀後台示範模式存的本機內容，讓編輯→前台可驗證
       try {
         const local = localStorage.getItem("jhs_content_demo");
-        if (local) setState({ c: deepMerge(DEFAULT_CONTENT, JSON.parse(local)), source: "local-demo" });
+        if (local) setState({ c: migrateContent(deepMerge(DEFAULT_CONTENT, JSON.parse(local))), source: "local-demo" });
       } catch {}
     })();
   }, [override]);
